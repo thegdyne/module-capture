@@ -22,6 +22,15 @@ The aim: our own reverb, Wash, that behaves like it. Gareth wants every control,
     | In R | none | 69.9 to 70.4 | 161.3, 211.9 | 173.2 |
 
     So In R never reaches Out L in the first round. Each first-round path is -30.6 dB and each second-round one about -46.5 dB, whichever input. Third round: about 15 to each output from In L, too close to part reliably.
+  - **"In L" above means both inputs.** With nothing in In R, the module copies In L to it (the manual says so). It shows: all 43 of the In R run's first and second round echoes, at every Dense setting, are in the In L run too, same sign, mostly within 0.03 ms.
+    (0.5 to 1.6 ms out at Dense 5 V and one other, which look like Size jumps.) So take In R's away to get what the left input does alone, at Dense 5 V:
+
+    | Input alone | First round | Second round |
+    |---|---|---|
+    | Left | L 142.9, R 103.9 | L +196.0, R +152.2, -167.0 |
+    | Right | R 70.4 | L -162.5, -213.5, R +174.5 |
+
+    Three second-round paths each, so the two sides are close to even. It is not a full mix where every delay feeds every other: far fewer paths than that would give.
 - The first round is 6 dB louder on the right with sound in In L because two paths land together there at Dense 0.
 - **Regen** also sets how loud the first echo is: 18 dB from bottom to middle. At 0 V each round is 16 dB quieter. It doesn't fade from about 2.5 to 3.25 V (a flat spot), and grows from about 3.5 V.
 - Dense made no difference with Size at its shortest.
@@ -43,6 +52,36 @@ The aim: our own reverb, Wash, that behaves like it. Gareth wants every control,
 - The take at Speed 3.44 V has 33 cents where its neighbours have 46, steadily. Probably a Size jump, not proven.
 - Left side, Out R: level moves up to 24 dB, as its two paths cancel. Out L moves 5 to 8 dB.
 - The cable checks and tone figures are on branch `measure-movement`, not yet on `main`.
+
+## The first switch, read from the numbers in the browser, 28 Dec
+From `desmodus-versio-lim`, `-lim-note`, `-dst` and `-shm`. Size 2.5 V.
+- **The network is the same in all three.** The ordinary echoes keep their times and signs. DST is about 3.3 dB quieter than LIM, SHM about 0.7 to 1.2 dB louder.
+- **DST** fades at the same rate as LIM with Regen low. With Regen at the top it settles about 2 dB lower.
+- **SHM is a real pitch shift, one octave.** 1000 and 1300 Hz come back as 2000 and 2600, and later 4000. Nothing at 2300 or 300 among the eight strongest in any window, so anything there is under about -55 dB, 10 dB or more below the octaves.
+- **The octaves build while the note fades.** Regen 2.2 V, Out L: over the first 7 windows of the note take the note drops about 10 dB and the octave stays near -44 dB, so they end up level. On Out R the octave ends 3 dB louder. The second octave shows up late, about 10 dB under the first.
+- **The octave depends on Regen.** For a click, 40 dB or more under the echo at Regen 0 and 14 to 25 dB under from 0.6 V up. So it sits in the feedback, not across the input.
+- **It comes in on the right, and before the first ordinary echo:** 93 to 167 ms, against 169.3. It is never sooner than one step (84.85 ms), so I read it as: one delay, then the shifter, then out. The time changes from take to take, as a shifter that reads in overlapping pieces would do. That is why SHM's home takes are 98.4% alike, not 99.9%.
+- Not worked out: the length of the shifter's pieces, and exactly where its output goes back in. The manual says "into the input".
+
+## Switches, ducking and FSU, 28 Dec
+From the maker's manual: **SHM is a one octave shift that feeds back into the input, and DST is slight saturation in place of the limiter.**
+Short runs, one switch at a time: `desmodus-versio-lim`, `-dst`, `-shm` (and `-lim-note`). The note is 1000 and 1300 Hz for 60 ms at Regen 2.2 V.
+- **SHM:** 2000 and 2600 Hz appear, an octave up, not harmonics (no 2300). 4000 and 5200 Hz show too, fainter, so the shifted sound goes round and is shifted again.
+- **DST:** about 2.6 dB quieter than LIM on echoes up to Regen 2.5 V. On a held tone at Regen 2.2 V the third harmonic is 7 to 8 dB stronger (-38 and -33 dB against -45 and -41). The short note was too quiet to show it.
+- SHM's two home takes are 98.4% alike, under the usual 99%. Not re-recorded. My guess is that the shifter runs free.
+- The Dense check stopped the first DST run (the two identical takes didn't match). Run again unchanged, it passed.
+
+Second switch: a held 1 kHz tone, Size 2.5 to 3.75 V at 8 s and back at 18 s, Regen 1.25 V (`desmodus-versio-jmp`, `-bnd`, `-lrp`; pitch and level traces inside).
+- **JMP:** pitch is disturbed for 1.3 to 2.1 s after each move, down 210 cents going up, up 490 coming back.
+- **LRP:** the same shape but much bigger: down 1670 cents, up 960, settling in 1.5 to 2.3 s.
+- **BND:** the pitch hardly moved (under 20 cents). The level changed unevenly for a few seconds. Odd, given the name. Not re-recorded.
+
+**Ducking** (`desmodus-versio-duck`: Regen 4.5 V, a 1 kHz tail, three 300 Hz bursts): **not clearly shown.** The 1 kHz tail fell 2 to 6 dB over the bursts, but it moves by several dB on its own.
+There is no take without bursts to compare with.
+
+**FSU** from Pulse Out 1 (`desmodus-versio-fsu`, `-fsu-silent`):
+- In silence, a low rumble (most of it under 100 Hz) starts when FSU goes high, **lasts as long as it is held** (3 s), and dies within about a second of letting go. The manual says a short burst.
+- With a note going round, holding it adds the same low noise and the level climbs; after letting go it decays.
 
 ## The new power supply, 28 Dec
 The old USB supply was too small. The rack is now on a Frequency Central supply. **Use `results/desmodus-versio.json`**, the whole run on the new supply with all four outputs measured.
@@ -68,5 +107,5 @@ Everything in `results/old-supply/` was taken before (its Dense in `desmodus-ver
 2. Done: the meter on all four outputs, again on the new supply.
 3. Done: the Xport, Regen without clipping, and Dense settled, 28 Dec. Done: `dense` with sound in In R (`desmodus-versio-in-r`).
 4. Done: Index and Speed, 28 Dec.
-5. **The switches,** one short run each, with Gareth flipping them: DST, SHM, then BND and LRP. For BND, move Size while the tone plays.
-6. **FSU,** from Pulse Out 1: `bb.pulseout[1]:high()` and `:low()`. `capture.py` doesn't do this yet.
+5. Done: the switches, 28 Dec.
+6. Done: FSU and ducking, 28 Dec. `moves.py` and the `note` sound are on branch `note-sound`, the tone movement figures on `measure-movement`. Neither is on `main` yet.
