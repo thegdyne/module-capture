@@ -181,6 +181,6 @@ The two couldn't talk to each other, so this repo was how they passed things on.
 
 ## 11. Using this
 
-The code, measurements and notes are under the [MIT licence](../LICENSE). The spoken sentence in `blind/` was made with the Mac's own voice, so it isn't ours to license. `Wash.h` lives in open-starter, which has its own licence, the AGPL.
+The code, measurements and notes are under the [MIT licence](../LICENSE). The spoken sentence in the test recordings is a computer voice that comes with macOS. It belongs to Apple, so our licence doesn't cover it. `Wash.h` lives in open-starter, which has its own licence, the AGPL.
 
 If you measure a module, please say whose it is, make clear yours is your own work, and don't put the maker's name on what you release. If it isn't your module, ask first.

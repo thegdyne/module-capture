@@ -25,4 +25,4 @@ Recordings stay in `takes/` on the Mac. The numbers go in `results/`.
 
 Tried on one module, one Mac and one interface. We measure what a module does and write our own code. We don't take makers' firmware or plugins apart, and no maker is involved in this.
 
-MIT licence. The spoken sentence in `blind/` was made with the Mac's own voice, and isn't ours to license.
+MIT licence. The spoken sentence in the test recordings is a computer voice that comes with macOS. It belongs to Apple, so our licence doesn't cover it.
