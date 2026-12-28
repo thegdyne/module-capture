@@ -1,0 +1,24 @@
+{
+  "name": "My delay or reverb",
+  "volts": [0, 5],
+  "patch": {
+    "time": {"from": "cv1", "to": "Time"}
+  },
+  "audio": {"out": 1, "to": "In", "in": [1, 2], "from": ["Out L", "Out R"]},
+  "hands": {
+    "Time": "fully left, because the voltage adds to the knob",
+    "Mix": "fully wet",
+    "Feedback": "a few repeats, no more",
+    "Everything else": "off, or in the middle"
+  },
+  "home": {"time": 2.5},
+  "quiet": {"time": 0},
+  "checks": [
+    {"knob": "time", "kind": "moves", "least": 10, "sound": "click", "a": {"time": 1}, "b": {"time": 4}}
+  ],
+  "plan": [
+    {"group": "home", "sound": "click", "seconds": 4},
+    {"group": "time", "sound": "click", "seconds": 4, "knob": "time", "steps": 11},
+    {"group": "home", "sound": "click", "seconds": 4}
+  ]
+}

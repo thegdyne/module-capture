@@ -1,4 +1,4 @@
-"""Draws the charts in HOW-IT-WORKS.md from the results.   python docs/make_pictures.py   (needs matplotlib; run model/score.py blind first)"""
+"""Draws the charts in DESMODUS.md from the results.   python docs/make_pictures.py   (needs matplotlib. Run model/score.py blind first)"""
 import json
 from pathlib import Path
 

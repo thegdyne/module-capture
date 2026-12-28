@@ -54,10 +54,10 @@ def show(m, rig):
     print("%s\n\nCables:" % m["name"])
     for w in m["patch"].values():
         print("  Workshop Computer %s  ->  %s" % (rig["outputs"][w["from"]]["socket"], w["to"]))
-    a = m["audio"]
-    print("  M6 line out %d  ->  %s" % (a["out"], a["to"]))
+    a, name = m["audio"], rig["interface"][0]
+    print("  %s output %d  ->  %s" % (name, a["out"], a["to"]))
     for source, number in zip(a["from"], a["in"]):
-        print("  %s  ->  M6 input %d" % (source, number))
+        print("  %s  ->  %s input %d" % (source, name, number))
     if a.get("note"):
         print("  " + a["note"])
     print("\nKnobs and switches:")
@@ -65,21 +65,16 @@ def show(m, rig):
         print("  %s: %s" % (what, where))
 
 
-class Rig:
-    def __init__(self, m, rig, port=None):
-        import sounddevice
-        self.sd, self.m, self.rig = sounddevice, m, rig
-        need = max(m["audio"]["in"]), m["audio"]["out"]
-        for i, d in enumerate(self.sd.query_devices()):
-            if d["name"].strip() in rig["interface"] and d["max_input_channels"] >= need[0] and d["max_output_channels"] >= need[1]:
-                self.device = i
-                break
-        else:
-            stop("can't find the M6")
-        for p in [port] if port else glob.glob("/dev/cu.usbmodem*"):
-            if "M6" in p:
+class Blackbird:
+    """The Workshop Computer with the Blackbird card in it, over USB."""
+    def __init__(self, rig, port=None):
+        for p in [port] if port else sorted(glob.glob("/dev/cu.usbmodem*") + glob.glob("/dev/ttyACM*")):
+            if not port and any(name in p for name in rig["interface"]):
+                continue   # the audio interface can have a port of its own
+            try:
+                self.f = os.open(p, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
+            except OSError:
                 continue
-            self.f = os.open(p, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
             tty.setraw(self.f)
             time.sleep(1)
             if "blackbird" in self.say("^^v", 0.5):
@@ -98,6 +93,25 @@ class Rig:
             return os.read(self.f, 4096).decode(errors="replace").strip()
         except BlockingIOError:
             return ""
+
+    def close(self):
+        os.close(self.f)
+
+
+def interface(sd, rig, inputs, outputs):
+    for i, d in enumerate(sd.query_devices()):
+        if d["name"].strip() in rig["interface"] and d["max_input_channels"] >= inputs and d["max_output_channels"] >= outputs:
+            return i
+    stop("can't find %s with %d inputs and %d outputs. What there is: python rig.py sound" % (rig["interface"][0], inputs, outputs))
+
+
+class Rig:
+    def __init__(self, m, rig, port=None):
+        import sounddevice
+        self.sd, self.m, self.rig = sounddevice, m, rig
+        self.device = interface(sounddevice, rig, max(m["audio"]["in"]), m["audio"]["out"])
+        self.volts = Blackbird(rig, port)
+        self.say = self.volts.say
 
     def turn(self, want):
         low, high = self.m["volts"]
@@ -127,7 +141,7 @@ class Rig:
 
     def close(self):
         self.turn(self.m["quiet"])
-        os.close(self.f)
+        self.volts.close()
 
 
 def sound(kind, seconds):
@@ -214,7 +228,7 @@ def check(r):
     for c in r.m["checks"]:
         a, quiet = r.take(c["sound"], 6, c["a"], CHECK_WAIT)
         if not a.any():
-            stop("the M6 sends nothing at all. Is this program allowed the microphone?")
+            stop("%s sends nothing at all. Is this program allowed the microphone?" % r.rig["interface"][0])
         if not quiet:
             stop("the module won't go quiet. Check the cables and knobs in: capture.py patch")
         same = alike(a, r.take(c["sound"], 6, c["a"], CHECK_WAIT)[0]) if c["kind"] == "differs" else 100

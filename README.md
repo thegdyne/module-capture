@@ -1,28 +1,52 @@
 # Module capture
 
-**[How it works, from cables to a finished reverb](docs/HOW-IT-WORKS.md).** Start there.
+**Measure a real Eurorack module, then build your own software version of how it behaves.**
 
-Measures a real Eurorack module so that its behaviour can be modelled. The Mac sets voltages on the module's knobs, plays a known sound through it, and records what comes back.
+A computer turns the module's knobs with known voltages, plays a known sound through it, and records what comes back. Do that a few hundred times and you know what each knob really does. Then you, or your AI, write code that does the same, and check it against the recordings.
 
-- **Workshop Computer** (Music Thing Modular) with the **Blackbird** card sends the voltages: four, about -6 to +6 V, over USB.
-- **MOTU M6** plays the test sound and records the module.
-- `modules/<module>.json` says what plugs in where, where the knobs go and what to measure. `rig.json` is the rig itself. `capture.py` knows nothing about any one module.
+## What you'll need
+
+- **A module** where every knob that matters has a CV input. Delays and reverbs work now. Other kinds need new measurements adding.
+- **Something to send the voltages:** a Music Thing Modular Workshop Computer, with the free Blackbird program on a card.
+- **An audio interface** with a line output and two line inputs. It doesn't have to be DC coupled, as the Workshop Computer does the voltages.
+- **An output module** to bring the level down. We used a Boredbrain Xport. Eurorack is much louder than line level.
+- **A multimeter.**
+- **A Mac.** Linux may work. Windows won't yet.
+- **An AI that can run commands on your computer.** We used Claude Code. You can do the measuring without one, but turning the results into sound takes either an AI or knowing DSP.
+
+## How to start
+
+**1. Clone it and start your AI in the folder:**
 
 ```
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python capture.py patch desmodus-versio
-.venv/bin/python capture.py run desmodus-versio
+git clone https://github.com/thegdyne/module-capture
+cd module-capture
+claude
 ```
 
-Recordings stay in `takes/` on the Mac. The numbers go in `results/`.
+**2. Paste this,** with your own kit in it:
+
+> Read CLAUDE.md and docs/HOW-TO.md. I want to capture my **[module]**. I have a **[audio interface]**, a Workshop Computer and a multimeter, on a **[Mac or Linux]**. Look up the module's manual and tell me if it's a good one to try. Then take me through it one step at a time, and wait for me at each one.
+
+**3. Do what it asks.** It sets up the rig with you, tells you what to plug in where, checks every cable, runs the capture and reads the results. You move the cables, read the meter and use your ears.
+
+**Doing it by hand?** Every step, with what to type and what you should see: **[docs/HOW-TO.md](docs/HOW-TO.md)**
+
+**Nothing to plug in yet?** Do step 1 of the how-to. It runs the whole thing on a pretend rig.
+
+## What one looks like finished
+
+We did it with a Desmodus Versio, a reverb by Noise Engineering, in a day. **[Here's the whole story](docs/DESMODUS.md)**: what we found, how near our version got, and what we got wrong. That's the only module it has been tried on, with one Mac and one interface.
 
 | Where | What |
 |---|---|
-| `capture.py`, `rig.json`, `modules/` | Measuring |
-| `results/`, `blind/`, `fsu/` | What came back from a Desmodus Versio, as numbers and recordings |
-| `modules/desmodus-versio.md` | Everything we found out about it |
-| `model/` | From the measurements to our own reverb, and how near it is |
+| `capture.py`, `rig.py`, `rig.json` | The tool, and the rig it's on |
+| `modules/` | One file for each module. Copy `starter.json` for yours |
+| `results/`, `blind/`, `fsu/` | What came back from the Desmodus, as numbers and recordings |
+| `model/` | From those to our own reverb, and how near it is |
 
-Tried on one module, one Mac and one interface. We measure what a module does and write our own code. We don't take makers' firmware or plugins apart, and no maker is involved in this.
+## Being fair about it
+
+Measure from outside and write your own code. Don't take a maker's firmware or plugin apart, and don't put their name on what you release. If it isn't your module, ask first. No maker is involved in this.
 
 MIT licence. The spoken sentence in the test recordings is a computer voice that comes with macOS. It belongs to Apple, so our licence doesn't cover it.
