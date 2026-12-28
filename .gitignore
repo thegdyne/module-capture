@@ -4,3 +4,5 @@ __pycache__/
 *.wav
 *.zip
 .DS_Store
+model/ours/
+model/found-*.json
