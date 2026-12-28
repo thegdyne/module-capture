@@ -22,6 +22,15 @@ The aim: our own reverb, Wash, that behaves like it. Gareth wants every control,
     | In R | none | 69.9 to 70.4 | 161.3, 211.9 | 173.2 |
 
     So In R never reaches Out L in the first round. Each first-round path is -30.6 dB and each second-round one about -46.5 dB, whichever input. Third round: about 15 to each output from In L, too close to part reliably.
+  - **"In L" above means both inputs.** With nothing in In R, the module copies In L to it (the manual says so). It shows: all 43 of the In R run's first and second round echoes, at every Dense setting, are in the In L run too, same sign, mostly within 0.03 ms.
+    (0.5 to 1.6 ms out at Dense 5 V and one other, which look like Size jumps.) So take In R's away to get what the left input does alone, at Dense 5 V:
+
+    | Input alone | First round | Second round |
+    |---|---|---|
+    | Left | L 142.9, R 103.9 | L +196.0, R +152.2, -167.0 |
+    | Right | R 70.4 | L -162.5, -213.5, R +174.5 |
+
+    Three second-round paths each, so the two sides are close to even. It is not a full mix where every delay feeds every other: far fewer paths than that would give.
 - The first round is 6 dB louder on the right with sound in In L because two paths land together there at Dense 0.
 - **Regen** also sets how loud the first echo is: 18 dB from bottom to middle. At 0 V each round is 16 dB quieter. It doesn't fade from about 2.5 to 3.25 V (a flat spot), and grows from about 3.5 V.
 - Dense made no difference with Size at its shortest.
