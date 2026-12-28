@@ -1,11 +1,11 @@
 {
   "name": "The Big Room, with a 4FB3A1B spring tank",
   "volts": [0, 1.75],
-  "quiet_db": -62,
+  "quiet_db": -74,
   "patch": {
     "feedback": {"from": "cv1", "to": "CV FB"}
   },
-  "audio": {"out": 3, "to": "IN WET", "in": [5], "from": ["OUT WET, by way of the Boredbrain passive attenuator"], "through": [["Boredbrain Xport IN 1", "Boredbrain Xport OUT 1"]], "note": "The attenuator about a third of the way up, and taped. Its IN is the Big Room side, its OUT is the Xport side."},
+  "audio": {"out": 3, "to": "IN WET", "in": [5], "from": ["OUT WET, by way of the Boredbrain passive attenuator"], "through": [["Boredbrain Xport IN 1", "Boredbrain Xport OUT 1"]], "note": "The attenuator is a Boredbrain Splix: OUT WET into one side jack, the other side empty, the single end to the Xport. The wheel stays taped where it is."},
   "hands": {
     "IN WET, FB CV": "fully right",
     "FEEDBACK, IN W/D, PAN, PAN CV": "fully left",
@@ -25,8 +25,8 @@
   ],
   "plan": [
     {"group": "home", "sound": "click", "seconds": 6, "times": 4},
-    {"group": "slow", "sound": "slow", "seconds": 25, "levels": [-36, -30, -24, -18], "times": 2, "stop": "clip"},
-    {"group": "slow-highs", "sound": "slow", "seconds": 25, "hz": [400], "levels": [-18, -12, -6, -3, -0.5], "times": 2, "stop": "clip"},
+    {"group": "slow", "sound": "slow", "seconds": 25, "levels": [-36, -30, -24, -18, -12, -6, -0.5], "times": 2, "stop": "clip"},
+    {"group": "slow-highs", "sound": "slow", "seconds": 25, "hz": [400], "levels": [-12, -6, -3, -0.5], "times": 2, "stop": "clip"},
     {"group": "clicks", "sound": "click", "seconds": 6, "levels": [-24, -18, -15, -12, -9, -6, -3, -0.5], "times": 4, "stop": "clip"},
     {"group": "ticks", "sound": "tick", "seconds": 6, "levels": [-12, -6, -0.5], "times": 8, "stop": "clip"},
     {"group": "home", "sound": "click", "seconds": 6, "times": 4},

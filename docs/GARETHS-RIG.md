@@ -37,18 +37,11 @@ You run the captures here. A second Claude, in the browser, writes the module fi
 - The first run was miswired and the old check passed it, because a howling reverb is never the same twice. That's why each check now looks for one particular change.
 
 ## Now: The Big Room, on the branch `spring`
-**Back on M6 input 5, with a passive attenuator between OUT WET and Xport IN 1.** `modules/big-room.md` says why. So first:
-
-1. `caffeinate -i .venv/bin/python first.py big-room` again, about 10 minutes.
-2. Look at the 200 Hz takes: does each wave's top go flat, at what level, and is that under full scale? `clipped` only counts above 0.98, so go by the recordings.
-3. Commit `results/big-room-first.json` and push, and say what you found. **Stop there.** The browser sets the levels from it before the main run.
-
-### The main run, once the browser says so
-Read `modules/big-room.md`: some of the usual rules for a good run don't fit a real spring. The patch is unchanged.
-1. `caffeinate -i .venv/bin/python capture.py run big-room`, roughly 35 minutes.
-2. `caffeinate -i .venv/bin/python blind.py play spring A B C D --module big-room`, about 2 minutes. C may clip: say so and keep it.
+Read `modules/big-room.md`: some of the usual rules for a good run don't fit a real spring. The first run is done, and this is **the main run**. The patch is unchanged: M6 input 5, with the attenuator taped.
+1. `caffeinate -i .venv/bin/python capture.py run big-room`, roughly 40 minutes.
+2. `caffeinate -i .venv/bin/python blind.py play spring A B C D --module big-room`, about 2 minutes.
 3. Copy the takes the browser needs: everything in `takes/big-room/` except the separate repeats, whose names end in `-1.flac`, `-2.flac` and so on, to `recordings/big-room/`. They come off the branch before it is merged.
-4. Copy `blind/big-room/*.flac` to `~/Downloads/Big Room/` for Gareth to hear.
+4. For Gareth to hear, put copies of `blind/big-room/*.flac` in `~/Downloads/Big Room/`, each one turned up so its loudest moment is -1 dB. The attenuator makes the originals quiet. Leave those as they are.
 5. Commit `results/`, `blind/big-room/` and `recordings/`, and push.
 6. Gareth does the taps himself, in his own Terminal, as he has to see when to start: `capture.py run big-room tap`, then `capture.py run big-room shake`. Then copy those takes from `takes/big-room-tap/` and `takes/big-room-shake/` in the same way, and push.
 
