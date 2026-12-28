@@ -53,6 +53,16 @@ The aim: our own reverb, Wash, that behaves like it. Gareth wants every control,
 - Left side, Out R: level moves up to 24 dB, as its two paths cancel. Out L moves 5 to 8 dB.
 - The cable checks and tone figures are on branch `measure-movement`, not yet on `main`.
 
+## The first switch, read from the numbers in the browser, 28 Dec
+From `desmodus-versio-lim`, `-lim-note`, `-dst` and `-shm`. Size 2.5 V.
+- **The network is the same in all three.** The ordinary echoes keep their times and signs. DST is about 3.3 dB quieter than LIM, SHM about 0.7 to 1.2 dB louder.
+- **DST** fades at the same rate as LIM with Regen low. With Regen at the top it settles about 2 dB lower.
+- **SHM is a real pitch shift, one octave.** 1000 and 1300 Hz come back as 2000 and 2600, and later 4000. Nothing at 2300 or 300 among the eight strongest in any window, so anything there is under about -55 dB, 10 dB or more below the octaves.
+- **The octaves build while the note fades.** Regen 2.2 V, Out L: over the first 7 windows of the note take the note drops about 10 dB and the octave stays near -44 dB, so they end up level. On Out R the octave ends 3 dB louder. The second octave shows up late, about 10 dB under the first.
+- **The octave depends on Regen.** For a click, 40 dB or more under the echo at Regen 0 and 14 to 25 dB under from 0.6 V up. So it sits in the feedback, not across the input.
+- **It comes in on the right, and before the first ordinary echo:** 93 to 167 ms, against 169.3. It is never sooner than one step (84.85 ms), so I read it as: one delay, then the shifter, then out. The time changes from take to take, as a shifter that reads in overlapping pieces would do. That is why SHM's home takes are 98.4% alike, not 99.9%.
+- Not worked out: the length of the shifter's pieces, and exactly where its output goes back in. The manual says "into the input".
+
 ## The new power supply, 28 Dec
 The old USB supply was too small. The rack is now on a Frequency Central supply. **Use `results/desmodus-versio.json`**, the whole run on the new supply with all four outputs measured.
 Everything in `results/old-supply/` was taken before (its Dense in `desmodus-versio.json` there is wrong: read after 1 s).
