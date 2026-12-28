@@ -36,7 +36,10 @@ The aim: our own reverb, Wash, that behaves like it. Gareth wants every control,
 - **Right of noon is a regular wobble**, 14.6 Hz at Speed 2.5 V. Depth from 3 to 5 V: 1, 8, 24, 55, 103, 170, 275, 405, 580 cents either way.
 - **Speed**, right side: 3.4, 4.4, 5.5, 6.7, 8.0, 9.5, 11.2, 12.8, 14.6 Hz from 0 to 2.5 V in 0.31 V steps, then 15.5 Hz from 2.8 V up.
 - The depth at Index 3.75 V does not change smoothly with Speed: 12, 10, 5, 10, 24, 43, 65, 74, 55 cents over those first nine steps. Why is not known.
-  My guess is that it is the delay that wobbles, so the depth depends on how the rate fits the delay's length.
+  **Explained by two delays in a row, both pushed by the same wobble at the same moment.** Sound meets it twice, one step (T) apart, so the two pushes add up or cancel depending on the rate.
+  `cents = 5.6 x Hz x |cos(pi x Hz x T)|` gives Out L within about 2 cents (Out R 4) at all ten rates. Left to find T for itself it picks 85.6 ms (Out R 86.6), and the clicks gave 84.85.
+  So at Index 3.75 V each delay moves about 0.25 ms either way, the same at every Speed. Only the rate changes. Fitted, not yet tried at another Size.
+- The Speed knob does nothing more from about 2.8 V up, on either side of Index.
 - The take at Speed 3.44 V has 33 cents where its neighbours have 46, steadily. Probably a Size jump, not proven.
 - Left side, Out R: level moves up to 24 dB, as its two paths cancel. Out L moves 5 to 8 dB.
 - The cable checks and tone figures are on branch `measure-movement`, not yet on `main`.
