@@ -4,6 +4,8 @@
     moves.py fsu          a note goes round, FSU is held from Pulse Out 1, then let go
     moves.py fsu-silent   no sound in, FSU held for 3 seconds, then let go
     moves.py duck         a 1 kHz tail near the top of Regen, then three 300 Hz bursts over it
+    moves.py fsu-silent-0.5   like fsu-silent, with Size at 0.5 V (or any other number)
+    moves.py regen-step   hold a 1 kHz tone, Regen 0 to 2.2 V, 6 s later back
 """
 import json, sys, time
 from datetime import datetime
@@ -32,6 +34,12 @@ if tag == "fsu":
 elif tag == "fsu-silent":
     start, kind, seconds = {"regen": 0}, "none", 14
     events = [(2, "FSU held", held), (5, "FSU let go", let_go)]
+elif tag.startswith("fsu-silent-"):
+    start, kind, seconds = {"regen": 0, "size": float(tag.rsplit("-", 1)[1])}, "none", 8
+    events = [(2, "FSU held", held), (5, "FSU let go", let_go)]
+elif tag == "regen-step":
+    start, kind, seconds = {"regen": 0}, "tone", 18
+    events = [(4, "Regen 0 to 2.2 V", lambda: r.turn({"regen": 2.2})), (10, "Regen back to 0 V", lambda: r.turn({"regen": 0}))]
 elif tag == "duck":
     start, kind, seconds = {"regen": 4.5}, "duck", 14.25
     events = []
@@ -75,6 +83,9 @@ out = {"when": datetime.now().isoformat(timespec="minutes"), "sound": kind, "vol
 for s in range(2):
     v, n = y[:, s].astype(float), c.RATE // 10
     out["level_db_10_a_second"].append([round(c.db(np.sqrt(np.mean(v[k:k + n] ** 2))), 1) for k in range(0, len(v) - n + 1, n)])
+    if tag == "regen-step":
+        n = c.RATE // 100
+        out.setdefault("level_db_100_a_second", []).append([round(c.db(np.sqrt(np.mean(v[k:k + n] ** 2))), 1) for k in range(0, len(v) - n + 1, n)])
     out["peaks_each_second"].append([c.peaks(v[k:k + c.RATE], 5) for k in range(0, len(v) - c.RATE + 1, c.RATE)])
     if kind == "duck":      # the 1 kHz tail on its own, clear of the 300 Hz bursts
         f = np.fft.rfftfreq(len(v), 1 / c.RATE)
