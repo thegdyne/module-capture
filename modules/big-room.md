@@ -2,7 +2,9 @@
 
 The aim: our own spring, with the real jangle and splash. Gareth judges it by ear, against the recordings.
 
-## Known, 28 Dec 2026 (`results/big-room-first.json`)
+**Moved from M6 input 5 to input 1, gain fully left, at Gareth's suggestion (28 Dec 2026):** loud low notes overloaded input 5. The levels in dB below, `quiet_db` and the loudness steps in the plan are all from input 5, so they wait for a new first run.
+
+## Known, 28 Dec 2026, on input 5 (`results/big-room-first-input-5.json`)
 - **M6 output 3 reaches 3.72 V** either way, from his meter. The rack runs at about 5 V, 2.6 dB more. So what it does at full rack level hasn't been measured.
 - **Hum:** about -67 dB, mostly 50 and 150 Hz.
 - **It bends when it's hit hard.** At 1 kHz the level coming back is steady up to -6 dB (1.9 V), 0.7 dB short at -3 (2.6 V) and 2.5 dB short at -0.5 (3.5 V). The third harmonic goes from 48 to 24 dB under the note over that range.

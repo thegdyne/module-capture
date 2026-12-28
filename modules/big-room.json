@@ -5,7 +5,7 @@
   "patch": {
     "feedback": {"from": "cv1", "to": "CV FB"}
   },
-  "audio": {"out": 3, "to": "IN WET", "in": [5], "from": ["OUT WET"], "through": [["Boredbrain Xport IN 1", "Boredbrain Xport OUT 1"]]},
+  "audio": {"out": 3, "to": "IN WET", "in": [1], "from": ["OUT WET"], "through": [["Boredbrain Xport IN 1", "Boredbrain Xport OUT 1"]], "note": "M6 input 1: gain fully left and left there, 48 V off."},
   "hands": {
     "IN WET, FB CV": "fully right",
     "FEEDBACK, IN W/D, PAN, PAN CV": "fully left",
