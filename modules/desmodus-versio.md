@@ -12,7 +12,7 @@ The aim: our own reverb, Wash, that behaves like it. Gareth wants every control,
   - The earliest echo, from 0 to 5 V in 0.5 V steps: 169.3, 160.7, 150.6, 140.6, 130.4, 120.2, 110.4, 100.2, 90.0, 80.0, 70.0 ms (corrected voltages, new supply).
   - **Dense glides.** After a change it is still moving for seconds, rising or falling. From 0 to 5 V, the first echo had 12.5 ms still to go after 0.2 s,
     6.7 after 1 s, 3.1 after 2 s, 0.7 after 4 s and none at 10 s. Falling is about the same. Size does not do this.
-    I take it to be the module, but Audio Out 1 is unmeasured. Turning the knob by hand would settle it.
+    I take it to be the module, though the meter can't show how fast Audio Out 1 moves. Turning the knob by hand would settle it.
   - The level of each path never changes: about -29.7, -45.6 and -61.4 dB for the first three rounds, at every setting. The energy stays the same within 0.1 dB from 0.5 V up.
   - Paths found: first round 1 left, 2 right; second round 3 and 3; third about 17 and 16, some too close to part. Slid back together with their signs, they give the echoes at Dense 0.
 - Sound goes in In L only. The first round is 6 dB louder on the right because two paths land together there.
