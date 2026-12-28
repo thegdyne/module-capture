@@ -29,7 +29,7 @@
     {"group": "size", "sound": "click", "seconds": 4, "knob": "size", "steps": 17, "with": {"regen": 0}},
     {"group": "dense", "wait": 12, "sound": "click", "seconds": 5, "knob": "dense", "steps": 11, "with": {"regen": 0}},
     {"group": "dense+regen", "wait": 12, "sound": "click", "seconds": 6, "knob": "dense", "steps": 11},
-    {"group": "tone", "sound": "sweep", "seconds": 6, "knob": "tone", "steps": 11},
+    {"group": "tone", "wait": 12, "sound": "sweep", "seconds": 6, "knob": "tone", "steps": 11},
     {"group": "home", "wait": 12, "sound": "click", "seconds": 6},
     {"group": "regen", "sound": "click", "seconds": 8, "knob": "regen", "steps": 21},
     {"group": "home", "wait": 12, "sound": "click", "seconds": 6}
