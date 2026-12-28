@@ -1,0 +1,813 @@
+{
+ "module": "The Big Room, with a 4FB3A1B spring tank",
+ "when": "2026-12-28T20:43",
+ "rate": 48000,
+ "patch": {
+  "feedback": {
+   "from": "cv1",
+   "to": "CV FB"
+  }
+ },
+ "hands": {
+  "IN WET, FB CV": "fully right",
+  "FEEDBACK, IN W/D, PAN, PAN CV": "fully left",
+  "The tank": "flat, on something soft, away from power supplies, and nobody walking about"
+ },
+ "outputs": {
+  "cv1": {
+   "number": 1,
+   "socket": "CV Out 1, green, third across",
+   "zero": 0.0352,
+   "gain": 0.9805,
+   "checked": "2026-12-28, with a meter: 0.035 1.0162 2.486 4.938 at 0, 1, 2.5, 5 V"
+  },
+  "cv2": {
+   "number": 2,
+   "socket": "CV Out 2, green, fourth across",
+   "zero": 0.0361,
+   "gain": 0.9875,
+   "checked": "28 Dec 2026, new supply, with his meter: 0.0360 1.0242 2.504 4.974 at 0, 1, 2.5, 5 V"
+  },
+  "audio1": {
+   "number": 3,
+   "socket": "Audio Out 1, blue, third across",
+   "zero": -0.0031,
+   "gain": 1.0118,
+   "checked": "28 Dec 2026, new supply, with his meter: -0.00535 1.01065 2.528 5.055 at 0, 1, 2.5, 5 V"
+  },
+  "audio2": {
+   "number": 4,
+   "socket": "Audio Out 2, blue, fourth across",
+   "zero": 0.0006,
+   "gain": 1.0093,
+   "checked": "28 Dec 2026, new supply, with his meter: 0.0094 1.0037 2.516 5.052 at 0, 1, 2.5, 5 V"
+  }
+ },
+ "takes": [
+  {
+   "file": "000-home.flac",
+   "group": "home",
+   "sound": "click",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -25.4,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "times": 4,
+   "alike_percent": {
+    "all": 99.66,
+    "above_2k": 71.06
+   }
+  },
+  {
+   "file": "001-slow.flac",
+   "group": "slow",
+   "sound": "slow",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -25.6,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -36,
+   "times": 2,
+   "alike_percent": {
+    "all": 99.94,
+    "above_2k": 99.9
+   }
+  },
+  {
+   "file": "002-slow.flac",
+   "group": "slow",
+   "sound": "slow",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -19.4,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -30,
+   "times": 2,
+   "alike_percent": {
+    "all": 99.97,
+    "above_2k": 99.97
+   }
+  },
+  {
+   "file": "003-slow.flac",
+   "group": "slow",
+   "sound": "slow",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -13.2,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -24,
+   "times": 2,
+   "alike_percent": {
+    "all": 99.99,
+    "above_2k": 99.99
+   }
+  },
+  {
+   "file": "004-slow.flac",
+   "group": "slow",
+   "sound": "slow",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -10.6,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -18,
+   "times": 2,
+   "alike_percent": {
+    "all": 100.0,
+    "above_2k": 100.0
+   }
+  },
+  {
+   "file": "005-slow.flac",
+   "group": "slow",
+   "sound": "slow",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -10.5,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -12,
+   "times": 2,
+   "alike_percent": {
+    "all": 100.0,
+    "above_2k": 100.0
+   }
+  },
+  {
+   "file": "006-slow.flac",
+   "group": "slow",
+   "sound": "slow",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -10.4,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -6,
+   "times": 2,
+   "alike_percent": {
+    "all": 100.0,
+    "above_2k": 100.0
+   }
+  },
+  {
+   "file": "007-slow.flac",
+   "group": "slow",
+   "sound": "slow",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -10.4,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -0.5,
+   "times": 2,
+   "alike_percent": {
+    "all": 100.0,
+    "above_2k": 100.0
+   }
+  },
+  {
+   "file": "008-slow-highs.flac",
+   "group": "slow-highs",
+   "sound": "slow",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -11.7,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -12,
+   "hz": 400,
+   "times": 2,
+   "alike_percent": {
+    "all": 100.0,
+    "above_2k": 100.0
+   }
+  },
+  {
+   "file": "009-slow-highs.flac",
+   "group": "slow-highs",
+   "sound": "slow",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -10.6,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -6,
+   "hz": 400,
+   "times": 2,
+   "alike_percent": {
+    "all": 100.0,
+    "above_2k": 100.0
+   }
+  },
+  {
+   "file": "010-slow-highs.flac",
+   "group": "slow-highs",
+   "sound": "slow",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -10.6,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -3,
+   "hz": 400,
+   "times": 2,
+   "alike_percent": {
+    "all": 100.0,
+    "above_2k": 100.0
+   }
+  },
+  {
+   "file": "011-slow-highs.flac",
+   "group": "slow-highs",
+   "sound": "slow",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -10.6,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -0.5,
+   "hz": 400,
+   "times": 2,
+   "alike_percent": {
+    "all": 100.0,
+    "above_2k": 100.0
+   }
+  },
+  {
+   "file": "012-clicks.flac",
+   "group": "clicks",
+   "sound": "click",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -40.7,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -24,
+   "times": 4,
+   "alike_percent": {
+    "all": 94.15,
+    "above_2k": 1.6
+   }
+  },
+  {
+   "file": "013-clicks.flac",
+   "group": "clicks",
+   "sound": "click",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -34.8,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -18,
+   "times": 4,
+   "alike_percent": {
+    "all": 97.86,
+    "above_2k": 1.61
+   }
+  },
+  {
+   "file": "014-clicks.flac",
+   "group": "clicks",
+   "sound": "click",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -31.9,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -15,
+   "times": 4,
+   "alike_percent": {
+    "all": 98.87,
+    "above_2k": 4.85
+   }
+  },
+  {
+   "file": "015-clicks.flac",
+   "group": "clicks",
+   "sound": "click",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -28.9,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -12,
+   "times": 4,
+   "alike_percent": {
+    "all": 99.41,
+    "above_2k": 4.76
+   }
+  },
+  {
+   "file": "016-clicks.flac",
+   "group": "clicks",
+   "sound": "click",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -26.7,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -9,
+   "times": 4,
+   "alike_percent": {
+    "all": 99.59,
+    "above_2k": 18.81
+   }
+  },
+  {
+   "file": "017-clicks.flac",
+   "group": "clicks",
+   "sound": "click",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -26.0,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -6,
+   "times": 4,
+   "alike_percent": {
+    "all": 99.59,
+    "above_2k": 38.85
+   }
+  },
+  {
+   "file": "018-clicks.flac",
+   "group": "clicks",
+   "sound": "click",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -25.6,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -3,
+   "times": 4,
+   "alike_percent": {
+    "all": 99.69,
+    "above_2k": 56.71
+   }
+  },
+  {
+   "file": "019-clicks.flac",
+   "group": "clicks",
+   "sound": "click",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -25.4,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -0.5,
+   "times": 4,
+   "alike_percent": {
+    "all": 99.74,
+    "above_2k": 70.6
+   }
+  },
+  {
+   "file": "020-ticks.flac",
+   "group": "ticks",
+   "sound": "tick",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -38.9,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -12,
+   "times": 8,
+   "alike_percent": {
+    "all": 68.26,
+    "above_2k": 79.4
+   }
+  },
+  {
+   "file": "021-ticks.flac",
+   "group": "ticks",
+   "sound": "tick",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -33.1,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -6,
+   "times": 8,
+   "alike_percent": {
+    "all": 89.48,
+    "above_2k": 93.75
+   }
+  },
+  {
+   "file": "022-ticks.flac",
+   "group": "ticks",
+   "sound": "tick",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -30.3,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -0.5,
+   "times": 8,
+   "alike_percent": {
+    "all": 95.73,
+    "above_2k": 97.31
+   }
+  },
+  {
+   "file": "023-home.flac",
+   "group": "home",
+   "sound": "click",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -25.3,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "times": 4,
+   "alike_percent": {
+    "all": 99.71,
+    "above_2k": 70.61
+   }
+  },
+  {
+   "file": "024-held.flac",
+   "group": "held",
+   "sound": "held",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -29.0,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -24,
+   "hz": 100
+  },
+  {
+   "file": "025-held.flac",
+   "group": "held",
+   "sound": "held",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -19.2,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -24,
+   "hz": 200
+  },
+  {
+   "file": "026-held.flac",
+   "group": "held",
+   "sound": "held",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -35.4,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -24,
+   "hz": 400
+  },
+  {
+   "file": "027-held.flac",
+   "group": "held",
+   "sound": "held",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -41.7,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -24,
+   "hz": 800
+  },
+  {
+   "file": "028-held.flac",
+   "group": "held",
+   "sound": "held",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -45.8,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -24,
+   "hz": 1600
+  },
+  {
+   "file": "029-held.flac",
+   "group": "held",
+   "sound": "held",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -50.3,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -24,
+   "hz": 3200
+  },
+  {
+   "file": "030-held.flac",
+   "group": "held",
+   "sound": "held",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -48.7,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "level": -24,
+   "hz": 4500
+  },
+  {
+   "file": "031-feedback.flac",
+   "group": "feedback",
+   "sound": "click",
+   "volts": {
+    "feedback": 1.0
+   },
+   "top_db": -25.3,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 3,
+   "times": 2,
+   "alike_percent": {
+    "all": 99.59,
+    "above_2k": 59.93
+   }
+  },
+  {
+   "file": "032-feedback.flac",
+   "group": "feedback",
+   "sound": "click",
+   "volts": {
+    "feedback": 1.05
+   },
+   "top_db": -25.3,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 3,
+   "times": 2,
+   "alike_percent": {
+    "all": 99.94,
+    "above_2k": 56.63
+   }
+  },
+  {
+   "file": "033-feedback.flac",
+   "group": "feedback",
+   "sound": "click",
+   "volts": {
+    "feedback": 1.1
+   },
+   "top_db": -25.3,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 3,
+   "times": 2,
+   "alike_percent": {
+    "all": 99.33,
+    "above_2k": 57.75
+   }
+  },
+  {
+   "file": "034-feedback.flac",
+   "group": "feedback",
+   "sound": "click",
+   "volts": {
+    "feedback": 1.15
+   },
+   "top_db": -25.3,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 3,
+   "times": 2,
+   "alike_percent": {
+    "all": 99.92,
+    "above_2k": 61.08
+   }
+  },
+  {
+   "file": "035-feedback.flac",
+   "group": "feedback",
+   "sound": "click",
+   "volts": {
+    "feedback": 1.2
+   },
+   "top_db": -25.3,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 3,
+   "times": 2,
+   "alike_percent": {
+    "all": 99.65,
+    "above_2k": 56.92
+   }
+  },
+  {
+   "file": "036-feedback.flac",
+   "group": "feedback",
+   "sound": "click",
+   "volts": {
+    "feedback": 1.25
+   },
+   "top_db": -25.3,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 3,
+   "times": 2,
+   "alike_percent": {
+    "all": 99.83,
+    "above_2k": 59.94
+   }
+  },
+  {
+   "file": "037-feedback.flac",
+   "group": "feedback",
+   "sound": "click",
+   "volts": {
+    "feedback": 1.3
+   },
+   "top_db": -25.4,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 3,
+   "times": 2,
+   "alike_percent": {
+    "all": 99.95,
+    "above_2k": 63.65
+   }
+  },
+  {
+   "file": "038-feedback.flac",
+   "group": "feedback",
+   "sound": "click",
+   "volts": {
+    "feedback": 1.35
+   },
+   "top_db": -25.3,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 3,
+   "times": 2,
+   "alike_percent": {
+    "all": 99.64,
+    "above_2k": 58.98
+   }
+  },
+  {
+   "file": "039-feedback.flac",
+   "group": "feedback",
+   "sound": "click",
+   "volts": {
+    "feedback": 1.4
+   },
+   "top_db": -25.3,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 3,
+   "times": 2,
+   "alike_percent": {
+    "all": 99.64,
+    "above_2k": 59.22
+   }
+  },
+  {
+   "file": "040-feedback.flac",
+   "group": "feedback",
+   "sound": "click",
+   "volts": {
+    "feedback": 1.45
+   },
+   "top_db": -25.3,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 3,
+   "times": 2,
+   "alike_percent": {
+    "all": 99.95,
+    "above_2k": 58.21
+   }
+  },
+  {
+   "file": "041-feedback.flac",
+   "group": "feedback",
+   "sound": "click",
+   "volts": {
+    "feedback": 1.5
+   },
+   "top_db": -25.3,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 3,
+   "times": 2,
+   "alike_percent": {
+    "all": 99.7,
+    "above_2k": 60.15
+   }
+  },
+  {
+   "file": "042-feedback.flac",
+   "group": "feedback",
+   "sound": "click",
+   "volts": {
+    "feedback": 1.55
+   },
+   "top_db": -25.3,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 3,
+   "times": 2,
+   "alike_percent": {
+    "all": 99.77,
+    "above_2k": 59.31
+   }
+  },
+  {
+   "file": "043-howl.flac",
+   "group": "howl",
+   "sound": "click",
+   "volts": {
+    "feedback": 1.65
+   },
+   "top_db": -16.6,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1
+  },
+  {
+   "file": "044-home.flac",
+   "group": "home",
+   "sound": "click",
+   "volts": {
+    "feedback": 0
+   },
+   "top_db": -25.3,
+   "clipped": false,
+   "started_quiet": true,
+   "wait_s": 1,
+   "times": 4,
+   "alike_percent": {
+    "all": 99.71,
+    "above_2k": 71.28
+   }
+  }
+ ]
+}
