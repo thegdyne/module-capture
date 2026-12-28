@@ -1,0 +1,37 @@
+{
+  "name": "Desmodus Versio, first switch LIM",
+  "volts": [0, 5],
+  "patch": {
+    "size": {"from": "cv1", "to": "Size"},
+    "regen": {"from": "cv2", "to": "Regen"},
+    "dense": {"from": "audio1", "to": "Dense"},
+    "tone": {"from": "audio2", "to": "Tone"}
+  },
+  "audio": {"out": 3, "to": "In L", "in": [5, 6], "from": ["Out L", "Out R"], "note": "In R stays empty. Out L and Out R go through a Boredbrain Xport: IN 1 and 2, OUT 1 and 2 to the M6"},
+  "hands": {
+    "Size, Regen, Dense, Tone": "fully left, because the voltage adds to the knob",
+    "Blend": "fully right",
+    "Index": "noon",
+    "Speed": "anywhere",
+    "First switch": "LIM",
+    "Second switch": "JMP"
+  },
+  "home": {"size": 2.5, "regen": 1.25, "dense": 0, "tone": 2.5},
+  "quiet": {"size": 0, "regen": 0},
+  "checks": [
+    {"knob": "size", "kind": "moves", "least": 30, "sound": "click", "a": {"regen": 0, "size": 1}, "b": {"regen": 0}},
+    {"knob": "regen", "kind": "longer", "least": 15, "sound": "click", "a": {"regen": 0}, "b": {"regen": 2.2}},
+    {"knob": "dense", "kind": "differs", "least": 5, "sound": "click", "a": {"regen": 1.5}, "b": {"regen": 1.5, "dense": 5}},
+    {"knob": "tone", "kind": "duller", "least": 6, "sound": "sweep", "a": {"regen": 0}, "b": {"regen": 0, "tone": 0}}
+  ],
+  "plan": [
+    {"group": "home", "wait": 12, "sound": "click", "seconds": 6},
+    {"group": "regen", "sound": "click", "seconds": 8, "knob": "regen", "steps": 9},
+    {"group": "sweep", "sound": "sweep", "seconds": 8, "with": {"regen": 0}},
+    {"group": "sweep", "sound": "sweep", "seconds": 8, "with": {"regen": 2.2}},
+    {"group": "tone-through", "sound": "tone", "seconds": 8, "with": {"regen": 0}},
+    {"group": "tone-through", "sound": "tone", "seconds": 8, "with": {"regen": 2.2}},
+    {"group": "dense", "wait": 12, "sound": "click", "seconds": 6, "with": {"dense": 5}},
+    {"group": "home", "wait": 12, "sound": "click", "seconds": 6}
+  ]
+}
