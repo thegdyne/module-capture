@@ -95,7 +95,10 @@ There is no take without bursts to compare with.
 - **FSU's "low rumble" is the reverb itself howling, not noise being played.** In silence, all but one very low one (1.1 Hz, after letting go) of the clear peaks sit at whole multiples of 1/(2T) = 5.89 Hz: 1, 2, 5, 6, 9, 15, 19, 20, 63, 68 and 108 times it, within the 1 Hz or so one second can show. T is the Size step, 84.85 ms.
   (4.4 Hz on Out R in the first half second is the other exception.) So something short starts it, the loop is over 100%, and it rings at the pitch of its own length. That fits the manual: a short burst, and Size sets the pitch.
   It climbs from about -43 to -19 dB in 3 s, about 8 dB a second. With Regen at 0, letting go drops it about 50 dB in half a second. At Regen 2.2 V it takes about 10 s to fall 20 dB.
-  Not known: how long the starting burst is, and what is in it.
+  **Settled from the recording (`fsu/fsu-silent.flac`, above 200 Hz): nothing new goes in after the start.** Each stretch of sound was predicted from what came out one or more steps of T earlier. From the third step on, 94 to 99.9% of it is explained up to 1.4 s in, and 89 to 97% after that, as it gets loud.
+  With T wrong by 15 ms or more it is 1% or less, and even 0.35 ms out it is 11% or less. If noise were still being fed in, it could not be predicted like that.
+  The burst is broad noise, falling away above 2 kHz, loudest in its first 50 ms or so and gone within about 0.17 s. The sound comes out about 0.12 s after FSU goes high (sound card delay not taken off).
+  At Size 0.5 and 1.25 V the peaks don't line up with T. It gets loud within half a second there, so it is probably overload, but that hasn't been tested.
 - **Ducking is there, as a trade and not a dip.** Total level stays within about 2 dB all through. As the 300 Hz comes in, the 1 kHz tail goes down 3 to 6 dB on both sides and does not come back in the 4 s after. 400, 900, 1600 and 1700 Hz appear, which are mixes of the two (1000 less 600, plus 600, and so on).
   So one ceiling holds everything, and a new sound takes room from the old one. No separate ducker is needed to explain it.
 - **BND is Blend, a crossfade** (the manual), so a pitch that hardly moves is right. Nothing odd there.
