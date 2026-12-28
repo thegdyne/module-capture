@@ -1,0 +1,277 @@
+{
+ "module": "The Big Room, with a 4FB3A1B spring tank",
+ "when": "2026-12-28T20:06",
+ "loudest_volts": 3.72,
+ "hum": {
+  "usual_db": -78.0,
+  "nineteen_in_twenty_under_db": -77.4,
+  "loudest_db": -77.0,
+  "peaks": [
+   [
+    49.8,
+    -78.2
+   ],
+   [
+    149.8,
+    -80.3
+   ]
+  ],
+  "quiet_db": -74
+ },
+ "drive": [
+  {
+   "hz": 200,
+   "level": -36,
+   "top_db": -31.9,
+   "clipped": false,
+   "started_quiet": true,
+   "gain_db": 1.0,
+   "second_db": null,
+   "third_db": null
+  },
+  {
+   "hz": 200,
+   "level": -30,
+   "top_db": -25.7,
+   "clipped": false,
+   "started_quiet": true,
+   "gain_db": 1.2,
+   "second_db": null,
+   "third_db": null
+  },
+  {
+   "hz": 200,
+   "level": -24,
+   "top_db": -19.3,
+   "clipped": false,
+   "started_quiet": true,
+   "gain_db": 1.4,
+   "second_db": -74.7,
+   "third_db": -77.0
+  },
+  {
+   "hz": 200,
+   "level": -18,
+   "top_db": -13.2,
+   "clipped": false,
+   "started_quiet": true,
+   "gain_db": 1.6,
+   "second_db": -63.1,
+   "third_db": -64.7
+  },
+  {
+   "hz": 200,
+   "level": -12,
+   "top_db": -10.8,
+   "clipped": false,
+   "started_quiet": true,
+   "gain_db": -1.4,
+   "second_db": -40.2,
+   "third_db": -36.7
+  },
+  {
+   "hz": 200,
+   "level": -6,
+   "top_db": -10.6,
+   "clipped": false,
+   "started_quiet": true,
+   "gain_db": -6.4,
+   "second_db": -33.6,
+   "third_db": -32.4
+  },
+  {
+   "hz": 200,
+   "level": -3,
+   "top_db": -10.6,
+   "clipped": false,
+   "started_quiet": true,
+   "gain_db": -9.2,
+   "second_db": -32.9,
+   "third_db": -29.6
+  },
+  {
+   "hz": 200,
+   "level": -0.5,
+   "top_db": -10.6,
+   "clipped": false,
+   "started_quiet": true,
+   "gain_db": -11.7,
+   "second_db": -32.5,
+   "third_db": -28.1
+  },
+  {
+   "hz": 1000,
+   "level": -36,
+   "top_db": -56.4,
+   "clipped": false,
+   "started_quiet": true,
+   "gain_db": -29.9,
+   "second_db": null,
+   "third_db": null
+  },
+  {
+   "hz": 1000,
+   "level": -30,
+   "top_db": -51.1,
+   "clipped": false,
+   "started_quiet": true,
+   "gain_db": -29.8,
+   "second_db": null,
+   "third_db": null
+  },
+  {
+   "hz": 1000,
+   "level": -24,
+   "top_db": -46.0,
+   "clipped": false,
+   "started_quiet": true,
+   "gain_db": -29.8,
+   "second_db": null,
+   "third_db": null
+  },
+  {
+   "hz": 1000,
+   "level": -18,
+   "top_db": -39.9,
+   "clipped": false,
+   "started_quiet": true,
+   "gain_db": -29.8,
+   "second_db": null,
+   "third_db": null
+  },
+  {
+   "hz": 1000,
+   "level": -12,
+   "top_db": -34.2,
+   "clipped": false,
+   "started_quiet": true,
+   "gain_db": -29.7,
+   "second_db": null,
+   "third_db": null
+  },
+  {
+   "hz": 1000,
+   "level": -6,
+   "top_db": -28.5,
+   "clipped": false,
+   "started_quiet": true,
+   "gain_db": -29.7,
+   "second_db": -76.9,
+   "third_db": -76.4
+  },
+  {
+   "hz": 1000,
+   "level": -3,
+   "top_db": -26.1,
+   "clipped": false,
+   "started_quiet": true,
+   "gain_db": -30.5,
+   "second_db": -65.5,
+   "third_db": -58.6
+  },
+  {
+   "hz": 1000,
+   "level": -0.5,
+   "top_db": -25.2,
+   "clipped": false,
+   "started_quiet": true,
+   "gain_db": -32.3,
+   "second_db": -57.1,
+   "third_db": -49.3
+  }
+ ],
+ "howl": {
+  "tried": [
+   {
+    "volts": 0.0,
+    "at_1_s_db": -51.0,
+    "at_3_s_db": -72.1,
+    "at_7_s_db": -77.8,
+    "howls": false,
+    "started_quiet": true
+   },
+   {
+    "volts": 0.25,
+    "at_1_s_db": -50.9,
+    "at_3_s_db": -72.1,
+    "at_7_s_db": -77.8,
+    "howls": false,
+    "started_quiet": true
+   },
+   {
+    "volts": 0.5,
+    "at_1_s_db": -50.9,
+    "at_3_s_db": -72.1,
+    "at_7_s_db": -77.9,
+    "howls": false,
+    "started_quiet": true
+   },
+   {
+    "volts": 0.75,
+    "at_1_s_db": -50.9,
+    "at_3_s_db": -72.3,
+    "at_7_s_db": -78.3,
+    "howls": false,
+    "started_quiet": true
+   },
+   {
+    "volts": 1.0,
+    "at_1_s_db": -50.7,
+    "at_3_s_db": -71.9,
+    "at_7_s_db": -78.2,
+    "howls": false,
+    "started_quiet": true
+   },
+   {
+    "volts": 1.25,
+    "at_1_s_db": -49.6,
+    "at_3_s_db": -67.9,
+    "at_7_s_db": -77.9,
+    "howls": false,
+    "started_quiet": true
+   },
+   {
+    "volts": 1.5,
+    "at_1_s_db": -46.9,
+    "at_3_s_db": -55.9,
+    "at_7_s_db": -67.4,
+    "howls": false,
+    "started_quiet": true
+   },
+   {
+    "volts": 1.75,
+    "at_1_s_db": -40.8,
+    "at_3_s_db": -32.0,
+    "at_7_s_db": -15.9,
+    "howls": true,
+    "started_quiet": true
+   },
+   {
+    "volts": 1.55,
+    "at_1_s_db": -46.1,
+    "at_3_s_db": -52.4,
+    "at_7_s_db": -59.1,
+    "howls": false,
+    "started_quiet": true
+   },
+   {
+    "volts": 1.6,
+    "at_1_s_db": -45.1,
+    "at_3_s_db": -48.1,
+    "at_7_s_db": -48.6,
+    "howls": false,
+    "started_quiet": true
+   },
+   {
+    "volts": 1.65,
+    "at_1_s_db": -44.0,
+    "at_3_s_db": -43.5,
+    "at_7_s_db": -37.7,
+    "howls": true,
+    "started_quiet": true
+   }
+  ],
+  "last_good_volts": 1.6,
+  "howls_at_volts": 1.65
+ }
+}
