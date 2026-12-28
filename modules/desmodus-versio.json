@@ -1,0 +1,37 @@
+{
+  "name": "Desmodus Versio",
+  "volts": [0, 5],
+  "patch": {
+    "size": {"from": "cv1", "to": "Size"},
+    "regen": {"from": "cv2", "to": "Regen"},
+    "dense": {"from": "audio1", "to": "Dense"},
+    "tone": {"from": "audio2", "to": "Tone"}
+  },
+  "audio": {"out": 3, "to": "In L", "in": [5, 6], "from": ["Out L", "Out R"], "note": "In R stays empty"},
+  "hands": {
+    "Size, Regen, Dense, Tone": "fully left, because the voltage adds to the knob",
+    "Blend": "fully right",
+    "Index": "noon",
+    "Speed": "anywhere",
+    "First switch": "LIM",
+    "Second switch": "JMP"
+  },
+  "home": {"size": 2.5, "regen": 1.25, "dense": 0, "tone": 2.5},
+  "quiet": {"size": 0, "regen": 0},
+  "checks": [
+    {"knob": "size", "kind": "moves", "least": 30, "sound": "click", "a": {"regen": 0, "size": 1}, "b": {"regen": 0}},
+    {"knob": "regen", "kind": "longer", "least": 15, "sound": "click", "a": {"regen": 0}, "b": {"regen": 2.2}},
+    {"knob": "dense", "kind": "differs", "least": 5, "sound": "click", "a": {"regen": 1.5}, "b": {"regen": 1.5, "dense": 5}},
+    {"knob": "tone", "kind": "duller", "least": 6, "sound": "sweep", "a": {"regen": 0}, "b": {"regen": 0, "tone": 0}}
+  ],
+  "plan": [
+    {"group": "home", "sound": "click", "seconds": 6},
+    {"group": "size", "sound": "click", "seconds": 4, "knob": "size", "steps": 17, "with": {"regen": 0}},
+    {"group": "dense", "sound": "click", "seconds": 5, "knob": "dense", "steps": 11, "with": {"regen": 0}},
+    {"group": "dense+regen", "sound": "click", "seconds": 6, "knob": "dense", "steps": 11},
+    {"group": "tone", "sound": "sweep", "seconds": 6, "knob": "tone", "steps": 11},
+    {"group": "home", "sound": "click", "seconds": 6},
+    {"group": "regen", "sound": "click", "seconds": 8, "knob": "regen", "steps": 21},
+    {"group": "home", "sound": "click", "seconds": 6}
+  ]
+}

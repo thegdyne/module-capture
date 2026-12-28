@@ -1,0 +1,6 @@
+.venv/
+takes/
+__pycache__/
+*.wav
+*.zip
+.DS_Store
