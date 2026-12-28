@@ -31,9 +31,9 @@ You run the captures here. A second Claude, in the browser, writes the module fi
 
 ## The rig
 - Blackbird speaks plain text over USB serial: `output[1].volts = 2.5`. `^^k` stops its own script, so the Workshop Computer's knobs and switch do nothing here. The Mac shows it as `/dev/cu.usbmodem3101` or near; the one with M6 in its name is the M6.
-- CV Out 1 was measured with a meter, and `rig.json` corrects it: 0, 1, 2.5, 5 V came out as 0.0297, 1.0117, 2.482, 4.937. **The other three outputs haven't been measured.** To do it: his meter on each, the same four voltages, then a straight line through them for `zero` and `gain`. Results already taken can be corrected afterwards, as `run.json` keeps what was asked for.
+- All four outputs have been measured with his meter, and `rig.json` corrects them. `rig.py meter <output>` does one again.
 - M6 inputs 5 and 6 have no gain knob. 48 V must be off. The M6 is assumed not to record slow or steady voltages.
-- From playing a sound to recording it takes 261.6 ms. It was worked out from the Desmodus's own echoes, not measured with a cable from M6 out to M6 in. Worth doing once.
+- From playing a sound to recording it takes 258.17 ms, measured with a cable from M6 output 3 to input 5. Until then it was taken as 261.6 ms, worked out from the Desmodus's own echoes, so `first_echo_ms` in results saved before this is 3.4 ms short. The blind test recordings and `model/score.py` still use 261.6, which matches each other.
 - The first run was miswired and the old check passed it, because a howling reverb is never the same twice. That's why each check now looks for one particular change.
 
 ## Now: Desmodus Versio

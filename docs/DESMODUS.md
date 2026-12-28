@@ -14,7 +14,7 @@ We only measured it from outside. **We didn't look at the maker's code or open u
 
 All of it is in [`modules/desmodus-versio.md`](../modules/desmodus-versio.md). Four examples of how a number became an idea of what's inside:
 
-**Size.** The first echo always came after exactly twice the time between the later ones. So sound goes through **two delays** before you hear it.
+**Size.** The first echo came after twice the time between the later ones, plus about 3 ms, and moved twice as far as that time when Size turned. So sound goes through **two delays** before you hear it.
 
 ![When the first echo arrives, against volts into Size](pictures/size.png)
 

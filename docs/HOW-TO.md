@@ -33,10 +33,10 @@ Blackbird lets a computer set the Workshop Computer's voltages. It's by Dune Des
 
 ```
 python rig.py sound
-python rig.py sound "MOTU M6"
+python rig.py sound "M6"
 ```
 
-The first line lists what's there. Use the name exactly as it's shown.
+The first line lists what's there. The second is only an example: use your own interface's name exactly as it's shown, which may be shorter than what's printed on the box.
 
 ### 4. Measure its delay
 
@@ -50,7 +50,7 @@ python rig.py delay 3 5
 
 ### 5. Correct the voltages
 
-Put your multimeter on DC volts and touch it to the output it names. It sets four voltages, and you type what the meter says each time.
+Unplug everything from the output it names, and plug in one patch cable. Put your multimeter on DC volts, with the red probe on the tip of the cable's free end and the black probe on the sleeve. It sets four voltages, and you type what the meter says each time.
 
 ```
 python rig.py meter cv1
@@ -122,7 +122,7 @@ Open it and change it for your module:
 python capture.py patch my-delay
 ```
 
-That lists every cable and where every knob goes. Take the sound back through your output module, so it doesn't clip. Turn **48 V off** on the interface, and use inputs with no gain knob if it has them, as a knob that gets nudged spoils everything after it.
+That lists the cables and where every knob goes. It only knows the module and the interface: if the sound goes through an output module on the way back, say so in `audio`, under `note`, and follow that too. Take the sound back through your output module, so it doesn't clip. Turn **48 V off** on the interface, and use inputs with no gain knob if it has them, as a knob that gets nudged spoils everything after it.
 
 **Turn your speakers off.** Feedback howls.
 
@@ -144,7 +144,8 @@ All the cables work. Measuring, 13 takes
 
 | If it says | Then |
 |---|---|
-| `NOT WORKING` | That cable is in the wrong place, or its knob isn't where `patch` says. It stops before measuring |
+| `NOT WORKING` | First check the sound cables, both into the module and back. Then that knob's cable, and that the knob is where `patch` says. It stops before measuring |
+| One `works` but the number looks odd | Don't trust it if another failed. With no sound going in, a `moves` check can pass on noise alone: ours said 34 ms where the real figure is 137 |
 | `sends nothing at all` | Give your terminal permission to use the microphone, in System Settings, and restart it |
 | `won't go quiet` | The feedback is still up. Check the knobs, and `quiet` in the file |
 | `can't find the Workshop Computer` | Check the rack is on, the USB is in and the card is Blackbird |
@@ -166,7 +167,7 @@ python capture.py run my-delay time
 
 This part has no recipe. It's where an AI, or knowing some DSP, comes in. What worked for us:
 
-1. **Ask what each number says about the inside.** Our first echo always came at exactly twice the gap between the later ones, so sound had to go through two delays.
+1. **Ask what each number says about the inside.** Turning our Size knob moved the first echo twice as far as it changed the gap between the later ones, so sound had to go through two delays.
 2. **Work out what you'd see if you were wrong, then look for it.** It's easy to find a story that fits.
 3. **Copy what you measured.** A table of measurements with straight lines between them is fine. You don't need the maker's formula.
 4. **Play the same sounds through yours** and compare, in dB and milliseconds. [`model/score.py`](../model/score.py) is ours. It's written for one module, so copy the idea.
