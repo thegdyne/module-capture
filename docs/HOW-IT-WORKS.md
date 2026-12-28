@@ -172,7 +172,7 @@ Still not known:
 
 ## 10. Who did what
 
-Gareth had the idea, owns the rack, moved every cable, set the switches, used the meter, and judged the sound. He isn't a DSP programmer. The code and the analysis were done by Claude, an AI, in two places at once:
+Gareth had the idea, owns the rack, moved every cable, set the switches, used the meter, and judged the sound. The code and the analysis were done by Claude, an AI, in two places at once:
 
 - **Claude Code on his Mac** ran the captures, checked them and pushed the results.
 - **Claude in the browser** wrote each module's file, read the results and wrote the DSP.
