@@ -2,6 +2,8 @@
 
     moves.py <tag>        jmp, bnd or lrp: hold a 1 kHz tone, move Size up and then back
     moves.py fsu          a note goes round, FSU is held from Pulse Out 1, then let go
+    moves.py fsu-silent   no sound in, FSU held for 3 seconds, then let go
+    moves.py duck         a 1 kHz tail near the top of Regen, then three 300 Hz bursts over it
 """
 import json, sys, time
 from datetime import datetime
@@ -13,10 +15,26 @@ import capture as c
 
 tag = sys.argv[1]
 m, rig = c.load("desmodus-versio")
+def burst(x, at, hz):
+    n, f = c.RATE // 2, c.RATE // 200
+    s = 0.3 * np.sin(2 * np.pi * hz * np.arange(n) / c.RATE)
+    s[:f] *= np.linspace(0, 1, f)
+    s[-f:] *= np.linspace(1, 0, f)
+    x[int(at * c.RATE):int(at * c.RATE) + n] = s
+
+
 r = c.Rig(m, rig)
+held = lambda: r.say("bb.pulseout[1]:high()")
+let_go = lambda: r.say("bb.pulseout[1]:low()")
 if tag == "fsu":
     start, kind, seconds = {"regen": 2.2}, "note", 18
-    events = [(3, "FSU held", lambda: r.say("bb.pulseout[1]:high()")), (7, "FSU let go", lambda: r.say("bb.pulseout[1]:low()"))]
+    events = [(3, "FSU held", held), (7, "FSU let go", let_go)]
+elif tag == "fsu-silent":
+    start, kind, seconds = {"regen": 0}, "none", 14
+    events = [(2, "FSU held", held), (5, "FSU let go", let_go)]
+elif tag == "duck":
+    start, kind, seconds = {"regen": 4.5}, "duck", 14.25
+    events = []
 else:
     start, kind, seconds = {}, "tone", 30
     events = [(8, "Size 2.5 to 3.75 V", lambda: r.turn({"size": 3.75})), (18, "Size back to 2.5 V", lambda: r.turn({}))]
@@ -27,9 +45,17 @@ folder.mkdir(parents=True)
 try:
     r.say("bb.pulseout[1]:low()")
     quiet = r.settle()
+    r.turn({})
+    time.sleep(12)          # anything slow has arrived
     r.turn(start)
-    time.sleep(12)
-    x = c.sound(kind, seconds)
+    time.sleep(1)
+    if kind == "duck":      # 1 kHz at 0.25 s, then 5 s of tail, then three bursts 2 s apart
+        x = c.sound("none", seconds)
+        burst(x, 0.25, 1000)
+        for at in (5.75, 7.75, 9.75):
+            burst(x, at, 300)
+    else:
+        x = c.sound(kind, seconds)
     a = m["audio"]
     began = time.time()
     y = r.sd.playrec(x.reshape(-1, 1), c.RATE, device=(r.device, r.device), input_mapping=a["in"], output_mapping=[a["out"]], dtype="float32")
@@ -50,6 +76,10 @@ for s in range(2):
     v, n = y[:, s].astype(float), c.RATE // 10
     out["level_db_10_a_second"].append([round(c.db(np.sqrt(np.mean(v[k:k + n] ** 2))), 1) for k in range(0, len(v) - n + 1, n)])
     out["peaks_each_second"].append([c.peaks(v[k:k + c.RATE], 5) for k in range(0, len(v) - c.RATE + 1, c.RATE)])
+    if kind == "duck":      # the 1 kHz tail on its own, clear of the 300 Hz bursts
+        f = np.fft.rfftfreq(len(v), 1 / c.RATE)
+        t = np.fft.irfft(np.where((f > 900) & (f < 1100), np.fft.rfft(v), 0), len(v))
+        out.setdefault("tail_1k_db_10_a_second", []).append([round(c.db(np.sqrt(np.mean(t[k:k + n] ** 2))), 1) for k in range(0, len(t) - n + 1, n)])
     if kind == "tone":
         f = np.fft.fftfreq(len(v), 1 / c.RATE)
         z = np.fft.ifft(np.where((f > 200) & (f < 4000), 2 * np.fft.fft(v), 0))
