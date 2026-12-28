@@ -2,7 +2,19 @@
 
 The aim: our own spring, with the real jangle and splash. Gareth judges it by ear, against the recordings.
 
-**Moved from M6 input 5 to input 1, gain fully left, at Gareth's suggestion (28 Dec 2026):** loud low notes overloaded input 5. The levels in dB below, `quiet_db` and the loudness steps in the plan are all from input 5, so they wait for a new first run.
+## Getting the loud notes back clean, 28 Dec 2026
+200 Hz came back flattened on both inputs, everything else the same:
+
+| | M6 input 5 | M6 input 1, gain fully left |
+|---|---|---|
+| 1 kHz comes back | -19.1 dB | -17.9 dB |
+| 200 Hz stops getting louder at | full scale | 3 dB under it |
+| 200 Hz at -18 dB in | clean | already flat |
+
+So input 1 flattens by itself, about 4 dB sooner than input 5. **Back to input 5, with Gareth's passive attenuator between OUT WET and the Xport,** which spares the Xport as well (its red light came on).
+If the loud notes still go flat with room to spare on the M6, that is the Big Room, and it goes in the model. The delay is the same on both inputs, to the sample.
+
+The levels in dB below, `quiet_db` and the loudness steps in the plan are from input 5 without the attenuator, so they wait for a new first run.
 
 ## Known, 28 Dec 2026, on input 5 (`results/big-room-first-input-5.json`)
 - **M6 output 3 reaches 3.72 V** either way, from his meter. The rack runs at about 5 V, 2.6 dB more. So what it does at full rack level hasn't been measured.

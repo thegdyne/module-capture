@@ -37,11 +37,11 @@ You run the captures here. A second Claude, in the browser, writes the module fi
 - The first run was miswired and the old check passed it, because a howling reverb is never the same twice. That's why each check now looks for one particular change.
 
 ## Now: The Big Room, on the branch `spring`
-**The sound now comes back into M6 input 1, not 5.** Input 5 overloaded on loud low notes. If a main run is going, stop it. So first:
+**Back on M6 input 5, with a passive attenuator between OUT WET and Xport IN 1.** `modules/big-room.md` says why. So first:
 
-1. `caffeinate -i .venv/bin/python first.py big-room` again, about 10 minutes. The old takes are moved aside, not lost.
-2. Compare `howl-0.00.flac` in the new takes and the ones moved aside: by how many samples does the click come back earlier or later? The round trip was only measured on input 5. Put the answer in the commit message.
-3. Commit `results/big-room-first.json` and push. Say whether 200 Hz at -12 dB still clips. **Stop there.** The browser sets the levels from it before the main run.
+1. `caffeinate -i .venv/bin/python first.py big-room` again, about 10 minutes.
+2. Look at the 200 Hz takes: does each wave's top go flat, at what level, and is that under full scale? `clipped` only counts above 0.98, so go by the recordings.
+3. Commit `results/big-room-first.json` and push, and say what you found. **Stop there.** The browser sets the levels from it before the main run.
 
 ### The main run, once the browser says so
 Read `modules/big-room.md`: some of the usual rules for a good run don't fit a real spring. The patch is unchanged.
