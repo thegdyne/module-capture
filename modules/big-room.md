@@ -53,3 +53,9 @@ Good enough to build a crash from. No more needed.
 - The loud ones reach the output's ceiling, about 0.3 of full scale.
 - So a gentle knock and a crash aren't one sound at two levels: past some point the coils start hitting. Where that point is hasn't been measured.
 - The shakes were recorded without the quiet check. Hum was 4 to 5 dB up by then, mostly at 150 Hz, as the tank had been moved.
+
+## A second look, 28 Dec 2026, from what Gareth heard
+- **The ring wavers at three speeds, and he heard all three.** Each spring's own flutter, about 15 and 12 a second. The two drifting in and out of step, about 3 a second. And a slower sway on top.
+- **The slowest comes from pairs of notes.** Between 180 and 450 Hz the recording has 78 separate notes where one wave going up and down each spring would give about 38; 120 against 62 up to 900 Hz; 172 against 86 up to 1500. Many sit 1 to 2.5 Hz from a neighbour (282.8 and 283.9 Hz, say). My reading: each spring swings two ways at once, slightly out of tune. Not seen, only heard.
+- **Each spring is two pieces hooked together in the middle** (his photo). The echoes at twice each spring's length are what that would give.
+- **Taps:** `recordings/big-room-knocks/` has soft and hard ones. Ranked with the earlier ones there are 13. Leaving out two that are only a rumble, they are the same sound from -36 to -19 dB: louder is only louder, until it reaches the output's ceiling. Not used: soft at 7.6 s (a rumble) and 14.5 s (as loud as a hard one), hard at 22.6 s (into the ceiling).
