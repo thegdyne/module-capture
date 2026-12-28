@@ -49,4 +49,11 @@ We did it with a Desmodus Versio, a reverb by Noise Engineering, in a day. **[He
 
 Measure from outside and write your own code. Don't take a maker's firmware or plugin apart, and don't put their name on what you release. If it isn't your module, ask first. No maker is involved in this.
 
+## Thanks
+
+- **[Blackbird](https://github.com/TomWhitwell/Workshop_Computer/tree/main/releases/41_blackbird)** by Dune Desormeaux (dessertplanet) is what sends the voltages. It's built on monome's [crow](https://github.com/monome/crow), and is under the GPL, version 3 or later. None of its code is in this repo: you download it yourself, and we send it commands over USB.
+- **[Workshop Computer](https://github.com/TomWhitwell/Workshop_Computer)** by Tom Whitwell, Music Thing Modular.
+
+## Licence
+
 MIT licence. The spoken sentence in the test recordings is a computer voice that comes with macOS. It belongs to Apple, so our licence doesn't cover it.
