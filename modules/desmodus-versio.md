@@ -83,6 +83,15 @@ There is no take without bursts to compare with.
 - In silence, a low rumble (most of it under 100 Hz) starts when FSU goes high, **lasts as long as it is held** (3 s), and dies within about a second of letting go. The manual says a short burst.
 - With a note going round, holding it adds the same low noise and the level climbs; after letting go it decays.
 
+## FSU, ducking and BND, a second look from the browser, 28 Dec
+- **FSU's "low rumble" is the reverb itself howling, not noise being played.** In silence, all but one very low one (1.1 Hz, after letting go) of the clear peaks sit at whole multiples of 1/(2T) = 5.89 Hz: 1, 2, 5, 6, 9, 15, 19, 20, 63, 68 and 108 times it, within the 1 Hz or so one second can show. T is the Size step, 84.85 ms.
+  (4.4 Hz on Out R in the first half second is the other exception.) So something short starts it, the loop is over 100%, and it rings at the pitch of its own length. That fits the manual: a short burst, and Size sets the pitch.
+  It climbs from about -43 to -19 dB in 3 s, about 8 dB a second. With Regen at 0, letting go drops it about 50 dB in half a second. At Regen 2.2 V it takes about 10 s to fall 20 dB.
+  Not known: how long the starting burst is, and what is in it.
+- **Ducking is there, as a trade and not a dip.** Total level stays within about 2 dB all through. As the 300 Hz comes in, the 1 kHz tail goes down 3 to 6 dB on both sides and does not come back in the 4 s after. 400, 900, 1600 and 1700 Hz appear, which are mixes of the two (1000 less 600, plus 600, and so on).
+  So one ceiling holds everything, and a new sound takes room from the old one. No separate ducker is needed to explain it.
+- **BND is Blend, a crossfade** (the manual), so a pitch that hardly moves is right. Nothing odd there.
+
 ## The new power supply, 28 Dec
 The old USB supply was too small. The rack is now on a Frequency Central supply. **Use `results/desmodus-versio.json`**, the whole run on the new supply with all four outputs measured.
 Everything in `results/old-supply/` was taken before (its Dense in `desmodus-versio.json` there is wrong: read after 1 s).
