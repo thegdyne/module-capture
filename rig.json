@@ -5,7 +5,7 @@
     "cv1": {"number": 1, "socket": "CV Out 1, green, third across", "zero": 0.0320, "gain": 0.9811, "checked": "28 Dec 2026, new supply, with his meter: 0.0319 1.01365 2.484 4.9375 at 0, 1, 2.5, 5 V"},
     "cv2": {"number": 2, "socket": "CV Out 2, green, fourth across", "zero": 0.0361, "gain": 0.9875, "checked": "28 Dec 2026, new supply, with his meter: 0.0360 1.0242 2.504 4.974 at 0, 1, 2.5, 5 V"},
     "audio1": {"number": 3, "socket": "Audio Out 1, blue, third across", "zero": -0.0031, "gain": 1.0118, "checked": "28 Dec 2026, new supply, with his meter: -0.00535 1.01065 2.528 5.055 at 0, 1, 2.5, 5 V"},
-    "audio2": {"number": 4, "socket": "Audio Out 2, blue, fourth across", "zero": 0, "gain": 1, "checked": "not yet on the new supply"}
+    "audio2": {"number": 4, "socket": "Audio Out 2, blue, fourth across", "zero": 0.0006, "gain": 1.0093, "checked": "28 Dec 2026, new supply, with his meter: 0.0094 1.0037 2.516 5.052 at 0, 1, 2.5, 5 V"}
   },
   "xport": {"what": "Boredbrain Xport between the module and M6 inputs 5 and 6: Out L to IN 1, Out R to IN 2, OUT 1 to 5, OUT 2 to 6. No level control", "gain_db": {"left": -0.6, "right": -0.6}, "tone": "flat within 0.05 dB from 150 Hz to 16 kHz; about 0.6 dB less loss at 25 Hz", "checked": "28 Dec 2026, on the old USB supply, against takes without it: size and tone groups"}
 }
