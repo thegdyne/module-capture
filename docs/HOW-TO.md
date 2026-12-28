@@ -81,7 +81,7 @@ Open it and change it for your module:
 |---|---|
 | `volts` | The lowest and highest voltage allowed |
 | `patch` | Each knob you'll drive, which output drives it, and the name on its jack |
-| `audio` | Interface output and inputs, by number, and which jacks they go to |
+| `audio` | Interface output and inputs, by number, and which jacks they go to. If the sound comes back through an output module, `through` gives the way in and the way out of it for each side, such as `[["Xport IN 1", "Xport OUT 1"], ["Xport IN 2", "Xport OUT 2"]]` |
 | `hands` | Where you put every other knob and switch yourself |
 | `home` | The setting everything else is compared with. Every knob in `patch` needs one |
 | `quiet` | The setting that makes it fall silent. Turn feedback right down here |
@@ -122,7 +122,7 @@ Open it and change it for your module:
 python capture.py patch my-delay
 ```
 
-That lists the cables and where every knob goes. It only knows the module and the interface: if the sound goes through an output module on the way back, say so in `audio`, under `note`, and follow that too. Take the sound back through your output module, so it doesn't clip. Turn **48 V off** on the interface, and use inputs with no gain knob if it has them, as a knob that gets nudged spoils everything after it.
+That lists every cable, one to a line, and where every knob goes. Take the sound back through your output module, so it doesn't clip. Turn **48 V off** on the interface, and use inputs with no gain knob if it has them, as a knob that gets nudged spoils everything after it.
 
 **Turn your speakers off.** Feedback howls.
 
@@ -145,7 +145,8 @@ All the cables work. Measuring, 13 takes
 | If it says | Then |
 |---|---|
 | `NOT WORKING` | First check the sound cables, both into the module and back. Then that knob's cable, and that the knob is where `patch` says. It stops before measuring |
-| One `works` but the number looks odd | Don't trust it if another failed. With no sound going in, a `moves` check can pass on noise alone: ours said 34 ms where the real figure is 137 |
+| `no sound is coming back` | Check the cable into the module, then the ones back, and that the module is on and fully wet |
+| One `works` and another doesn't | Don't trust either until they all pass |
 | `sends nothing at all` | Give your terminal permission to use the microphone, in System Settings, and restart it |
 | `won't go quiet` | The feedback is still up. Check the knobs, and `quiet` in the file |
 | `can't find the Workshop Computer` | Check the rack is on, the USB is in and the card is Blackbird |

@@ -18,6 +18,8 @@ All of it is in [`modules/desmodus-versio.md`](../modules/desmodus-versio.md). F
 
 ![When the first echo arrives, against volts into Size](pictures/size.png)
 
+*We measured the rig's own delay after this was drawn. Every time in these pictures is really about 3 ms later.*
+
 **Dense.** We thought it smeared echoes into a wash. It doesn't. With it down, every path takes the same time and the echoes land on top of each other. Turning it up makes each path shorter by its own amount, so they part. **None are added and none are blurred.** Our old reverb had this wrong.
 
 ![Each echo's time as Dense goes up, left and right](pictures/dense.png)

@@ -36,6 +36,8 @@ def load(name):
     m, rig = json.loads(path.read_text()), json.loads((HERE / "rig.json").read_text())
     low, high = m["volts"]
     used = [w["from"] for w in m["patch"].values()]
+    if len(m["audio"].get("through", m["audio"]["in"])) != len(m["audio"]["in"]):
+        stop("through must give a pair for every input")
     if len(set(used)) != len(used):
         stop("two knobs are on the same output")
     for w in m["patch"].values():
@@ -56,7 +58,11 @@ def show(m, rig):
         print("  Workshop Computer %s  ->  %s" % (rig["outputs"][w["from"]]["socket"], w["to"]))
     a, name = m["audio"], rig["interface"][0]
     print("  %s output %d  ->  %s" % (name, a["out"], a["to"]))
-    for source, number in zip(a["from"], a["in"]):
+    for i, (source, number) in enumerate(zip(a["from"], a["in"])):
+        if a.get("through"):   # an output module on the way back: [what goes in, what comes out] for each side
+            into, out = a["through"][i]
+            print("  %s  ->  %s" % (source, into))
+            source = out
         print("  %s  ->  %s input %d" % (source, name, number))
     if a.get("note"):
         print("  " + a["note"])
@@ -222,6 +228,11 @@ KINDS = {
 }
 
 
+def heard(y):
+    """Did a sound come back? It has to stand well clear of what was there before the sound was played."""
+    return np.abs(y).max() > 10 * np.abs(y[:RATE // 5]).max()
+
+
 def check(r):
     print("Checking the cables", flush=True)
     bad = []
@@ -233,7 +244,11 @@ def check(r):
             stop("the module won't go quiet. Check the cables and knobs in: capture.py patch")
         same = alike(a, r.take(c["sound"], 6, c["a"], CHECK_WAIT)[0]) if c["kind"] == "differs" else 100
         work, words = KINDS[c["kind"]]
-        found = work(a, r.take(c["sound"], 6, c["b"], CHECK_WAIT)[0], same)
+        b = r.take(c["sound"], 6, c["b"], CHECK_WAIT)[0]
+        if not heard(a) and not heard(b):
+            sound = r.m["audio"]
+            stop("no sound is coming back, only noise. Check the cable to %s, and the ones from %s. Nothing has been measured" % (sound["to"], " and ".join(sound["from"])))
+        found = work(a, b, same)
         good = found >= c["least"]
         print("  %-10s %s  (%s)" % (c["knob"], "works" if good else "NOT WORKING", words % found), flush=True)
         if not good:

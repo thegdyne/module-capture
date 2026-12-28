@@ -17,7 +17,9 @@ SOUND = textwrap.dedent('''
         volts = float(Path(os.environ["PRETEND_VOLTS"]).read_text())
         x = np.asarray(x)[:, 0]
         y = np.zeros(len(x))
-        if os.environ.get("PRETEND_CABLE"):          # output straight to input
+        if os.environ.get("PRETEND_SILENCE"):        # the cable into the module has come out
+            pass
+        elif os.environ.get("PRETEND_CABLE"):          # output straight to input
             y[LATE:] = 0.5 * x[:-LATE]
         else:                                        # a delay: 50 ms and 100 ms more for each volt, a few repeats
             step = int(rate * (0.05 + 0.1 * volts))
@@ -78,6 +80,8 @@ def main():
     assert abs(rig()["outputs"]["cv1"]["zero"] - OUT_BY) < 0.001 and abs(rig()["outputs"]["cv1"]["gain"] - TIMES) < 0.001
     run("rig.py", "meter", "cv1", *port, say="0\n1\n2.9\n5\n", good=False)
     run("capture.py", "patch", "starter")
+    assert "OUT 2  ->  Pretend 4 input 6" in run("capture.py", "patch", "desmodus-versio")
+    assert "no sound is coming back" in run("capture.py", "check", "starter", *port, good=False, PRETEND_SILENCE="1")
     said = run("capture.py", "run", "starter", *port)
     assert "works" in said and "100.0% like the first" in said or "99.9" in said
     takes = json.loads((folder / "results/starter.json").read_text())["takes"]

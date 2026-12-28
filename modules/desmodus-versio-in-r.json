@@ -7,7 +7,7 @@
     "dense": {"from": "audio1", "to": "Dense"},
     "tone": {"from": "audio2", "to": "Tone"}
   },
-  "audio": {"out": 3, "to": "In R", "in": [5, 6], "from": ["Out L", "Out R"], "note": "In L stays empty. Out L and Out R go through a Boredbrain Xport: IN 1 and 2, OUT 1 and 2 to the M6"},
+  "audio": {"out": 3, "to": "In R", "in": [5, 6], "from": ["Out L", "Out R"], "through": [["Boredbrain Xport IN 1", "Boredbrain Xport OUT 1"], ["Boredbrain Xport IN 2", "Boredbrain Xport OUT 2"]], "note": "In L stays empty."},
   "hands": {
     "Size, Regen, Dense, Tone": "fully left, because the voltage adds to the knob",
     "Blend": "fully right",
