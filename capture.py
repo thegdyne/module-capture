@@ -1,7 +1,7 @@
 """Sets voltages on a module, plays a sound through it, and records what comes back.
 
     capture.py patch  <module>             what to plug in where
-    capture.py check  <module>             does every cable do its job? About a minute
+    capture.py check  <module>             does every cable do its job? About two minutes
     capture.py run    <module> [group...]  check, then measure
     capture.py numbers <module> [group...] work the numbers out again from the recordings
 
@@ -18,6 +18,7 @@ import soundfile as sf
 HERE = Path(__file__).resolve().parent
 RATE = 48000
 LEAD = 0.25
+CHECK_WAIT = 12   # seconds from setting the knobs to the sound: a slow knob must have arrived
 
 
 def db(x):
@@ -177,14 +178,14 @@ def check(r):
     print("Checking the cables", flush=True)
     bad = []
     for c in r.m["checks"]:
-        a, quiet = r.take(c["sound"], 6, c["a"])
+        a, quiet = r.take(c["sound"], 6, c["a"], CHECK_WAIT)
         if not a.any():
             stop("the M6 sends nothing at all. Is this program allowed the microphone?")
         if not quiet:
             stop("the module won't go quiet. Check the cables and knobs in: capture.py patch")
-        same = alike(a, r.take(c["sound"], 6, c["a"])[0]) if c["kind"] == "differs" else 100
+        same = alike(a, r.take(c["sound"], 6, c["a"], CHECK_WAIT)[0]) if c["kind"] == "differs" else 100
         work, words = KINDS[c["kind"]]
-        found = work(a, r.take(c["sound"], 6, c["b"])[0], same)
+        found = work(a, r.take(c["sound"], 6, c["b"], CHECK_WAIT)[0], same)
         good = found >= c["least"]
         print("  %-10s %s  (%s)" % (c["knob"], "works" if good else "NOT WORKING", words % found), flush=True)
         if not good:
