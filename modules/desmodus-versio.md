@@ -26,6 +26,21 @@ The aim: our own reverb, Wash, that behaves like it. Gareth wants every control,
 - **Regen** also sets how loud the first echo is: 18 dB from bottom to middle. At 0 V each round is 16 dB quieter. It doesn't fade from about 2.5 to 3.25 V (a flat spot), and grows from about 3.5 V.
 - Dense made no difference with Size at its shortest.
 
+## Index and Speed, 28 Dec (`results/desmodus-versio-movement.json`)
+1 kHz tone, Size 2.5 V, Regen 0, Dense 0, both knobs fully left so the voltage is the whole setting. Out L unless said.
+- **Index left of noon is not random. It is a loop.** At Speed 2.5 V the same pitch movement comes round every 4.05 s (match 0.999), at every Index left of noon, and in takes made minutes apart.
+  It repeats every 16.5 s at Speed 0 V and every 3.8 s at 5 V. The shape stays much the same as Index changes (0.88 to 1.0 alike); mostly the depth changes.
+  The pitch traces in `takes/desmodus-versio-movement/` hold the path itself, so Wash could copy it.
+- Left depth, Index from 0 to 2 V: about -395..+310 cents down to -60..+51, smoothly. 2.25 V: 15 cents.
+- Off from 2.5 to 2.75 V. It starts at 3 V (1 cent).
+- **Right of noon is a regular wobble**, 14.6 Hz at Speed 2.5 V. Depth from 3 to 5 V: 1, 8, 24, 55, 103, 170, 275, 405, 580 cents either way.
+- **Speed**, right side: 3.4, 4.4, 5.5, 6.7, 8.0, 9.5, 11.2, 12.8, 14.6 Hz from 0 to 2.5 V in 0.31 V steps, then 15.5 Hz from 2.8 V up.
+- The depth at Index 3.75 V does not change smoothly with Speed: 12, 10, 5, 10, 24, 43, 65, 74, 55 cents over those first nine steps. Why is not known.
+  My guess is that it is the delay that wobbles, so the depth depends on how the rate fits the delay's length.
+- The take at Speed 3.44 V has 33 cents where its neighbours have 46, steadily. Probably a Size jump, not proven.
+- Left side, Out R: level moves up to 24 dB, as its two paths cancel. Out L moves 5 to 8 dB.
+- The cable checks and tone figures are on branch `measure-movement`, not yet on `main`.
+
 ## The new power supply, 28 Dec
 The old USB supply was too small. The rack is now on a Frequency Central supply. **Use `results/desmodus-versio.json`**, the whole run on the new supply with all four outputs measured.
 Everything in `results/old-supply/` was taken before (its Dense in `desmodus-versio.json` there is wrong: read after 1 s).
@@ -49,6 +64,6 @@ Everything in `results/old-supply/` was taken before (its Dense in `desmodus-ver
 1. Done: Size, Dense, Tone and Regen with LIM and JMP, 28 Dec.
 2. Done: the meter on all four outputs, again on the new supply.
 3. Done: the Xport, Regen without clipping, and Dense settled, 28 Dec. Done: `dense` with sound in In R (`desmodus-versio-in-r`).
-4. **Index and Speed.** Needs its own module file, `desmodus-versio-movement.json`: Index and Speed on the two Audio Outs, their knobs fully left, Size and Regen as they are, Dense and Tone back to hand (left, and noon). Index off is 2.5 V. Play `tone` and measure how the pitch and level move. To the left it is random, so measure how far and how fast, not the path.
+4. Done: Index and Speed, 28 Dec.
 5. **The switches,** one short run each, with Gareth flipping them: DST, SHM, then BND and LRP. For BND, move Size while the tone plays.
 6. **FSU,** from Pulse Out 1: `bb.pulseout[1]:high()` and `:low()`. `capture.py` doesn't do this yet.
