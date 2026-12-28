@@ -144,6 +144,13 @@ def sound(kind, seconds):
         x[at:at + len(s)] = s
     elif kind == "tone":
         x[at:] = 0.3 * np.sin(2 * np.pi * 1000 * np.arange(len(x) - at) / RATE)
+    elif kind == "note":
+        n, f = int(0.06 * RATE), int(0.005 * RATE)
+        t = np.arange(n) / RATE
+        s = 0.15 * (np.sin(2 * np.pi * 1000 * t) + np.sin(2 * np.pi * 1300 * t))
+        s[:f] *= np.linspace(0, 1, f)
+        s[-f:] *= np.linspace(1, 0, f)
+        x[at:at + n] = s
     elif kind != "none":
         stop("no sound called " + kind)
     return x
@@ -223,6 +230,20 @@ def echoes(y, most=60):
     return out
 
 
+def peaks(x, most=8):
+    """The strongest frequencies in a stretch of sound, as [Hz, dB of a sine that loud]."""
+    w = np.hanning(len(x))
+    a = 2 * np.abs(np.fft.rfft(x * w, 1 << 17)) / w.sum()
+    out = []
+    while len(out) < most:
+        i = int(a.argmax())
+        if a[i] < 10 ** (-85 / 20):
+            break
+        out.append([round(i * RATE / (1 << 17), 1), round(db(a[i]), 1)])
+        a[max(0, i - 55):i + 55] = 0
+    return out
+
+
 def numbers(name, rig):
     folder = HERE / "takes" / name
     run = json.loads((folder / "run.json").read_text())
@@ -233,6 +254,8 @@ def numbers(name, rig):
         if t["sound"] == "click":
             t["first_echo_ms"] = round(first(y) - 1000 * LEAD - rig["round_trip_ms"], 2)
             t["echoes"] = echoes(y)
+        if t["sound"] == "note":   # what is in each second of the tail, on each side
+            t["peaks"] = [[peaks(y[k:k + RATE, s]) for k in range(RATE // 2, len(y) - RATE + 1, RATE)] for s in range(y.shape[1])]
         if t["sound"] == "sweep":
             x = np.abs(np.fft.rfft(sound("sweep", len(y) / RATE)))
             z = np.abs(np.fft.rfft(y, axis=0))

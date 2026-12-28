@@ -32,6 +32,7 @@
     {"group": "tone-through", "sound": "tone", "seconds": 8, "with": {"regen": 0}},
     {"group": "tone-through", "sound": "tone", "seconds": 8, "with": {"regen": 2.2}},
     {"group": "dense", "wait": 12, "sound": "click", "seconds": 6, "with": {"dense": 5}},
+    {"group": "note", "wait": 12, "sound": "note", "seconds": 10, "with": {"regen": 2.2}},
     {"group": "home", "wait": 12, "sound": "click", "seconds": 6}
   ]
 }
