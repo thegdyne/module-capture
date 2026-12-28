@@ -165,12 +165,13 @@ def sound(kind, seconds, level=None, hz=None):
         x[at:at + n] = 0.95 * np.sin(np.pi * np.arange(n) / n)
     elif kind == "tick":   # a tenth of a millisecond: the click has nothing at 1.5, 2.5 and 3.5 kHz, and little above
         x[at:at + 5] = 0.95 * np.sin(np.pi * (np.arange(5) + 0.5) / 5)
-    elif kind == "slow":   # the sweep, stretched to leave 5 s at the end for the tail
+    elif kind == "slow":   # the sweep, stretched to leave 5 s at the end for the tail. hz is where it starts
         long = seconds - LEAD - 5
         if long < 5:
             stop("a slow sweep needs at least 11 seconds")
-        t, r = np.arange(int(long * RATE)) / RATE, np.log(1000)
-        s = 0.3 * np.sin(2 * np.pi * 20 * long / r * (np.exp(t * r / long) - 1))
+        start = hz or 20
+        t, r = np.arange(int(long * RATE)) / RATE, np.log(20000 / start)
+        s = 0.3 * np.sin(2 * np.pi * start * long / r * (np.exp(t * r / long) - 1))
         s[:480] *= np.linspace(0, 1, 480)
         s[-480:] *= np.linspace(1, 0, 480)
         x[at:at + len(s)] = s
@@ -315,7 +316,7 @@ def check(r):
 
 def takes(m, only):
     for n, p in enumerate(m["plan"]):
-        if only and p["group"] not in only:
+        if p["group"] not in only if only else p.get("say"):   # one that needs hands is only done when it's asked for by name
             continue
         low, high = p.get("between", m["volts"])
         for i in range(p.get("steps", 1)):
@@ -325,7 +326,7 @@ def takes(m, only):
             for hz in p.get("hz", [None]):
                 for level in p.get("levels", [None]):
                     yield {"line": n, "group": p["group"], "sound": p["sound"], "seconds": p["seconds"], "volts": want, "wait": p.get("wait", 1),
-                           "level": level, "hz": hz, "times": p.get("times", 1), "brake": p.get("stop") == "howl"}
+                           "level": level, "hz": hz, "times": p.get("times", 1), "stop": p.get("stop"), "say": p.get("say")}
 
 
 def unfold(x, y):
@@ -382,7 +383,7 @@ def numbers(name, rig):
         if t["sound"] == "tone":
             t["movement"] = [movement(y[:, s]) for s in range(y.shape[1])]
         if t["sound"] == "slow":   # small enough to commit. Dirt from the driver lands before the start, each harmonic at its own time
-            x = sound("slow", len(y) / RATE, t.get("level"))
+            x = sound("slow", len(y) / RATE, t.get("level"), t.get("hz"))
             click = np.stack([np.roll(unfold(x, y[:, s]), 3 * RATE)[:9 * RATE] for s in range(y.shape[1])], 1)
             top = np.abs(click).max() / 0.9
             path = HERE / "results" / "clicks" / name / t["file"]
@@ -390,7 +391,7 @@ def numbers(name, rig):
             sf.write(path, click / top, RATE, subtype="PCM_24")
             t["as_a_click"] = {"file": str(path.relative_to(HERE)), "times_by": round(float(top), 8), "starts_at_ms": round(3000 + rig["round_trip_ms"], 2)}
         if t["sound"] in ("sweep", "slow"):
-            x = np.abs(np.fft.rfft(sound(t["sound"], len(y) / RATE, t.get("level"))))
+            x = np.abs(np.fft.rfft(sound(t["sound"], len(y) / RATE, t.get("level"), t.get("hz"))))
             z = np.abs(np.fft.rfft(y, axis=0))
             bands = [round(1000 * 2 ** (k / 3)) for k in range(-16, 13)]
             t["bands_hz"] = bands
@@ -398,6 +399,9 @@ def numbers(name, rig):
             for s in range(y.shape[1]):
                 row = []
                 for hz in bands:
+                    if hz < 1.13 * (t.get("hz") or 0):   # under where the sweep started, there is nothing to compare
+                        row.append(None)
+                        continue
                     a, b = (int(hz * 2 ** v * len(y) / RATE) for v in (-1 / 6, 1 / 6))
                     row.append(round(10 * np.log10((z[a:b + 1, s] ** 2).sum() / (x[a:b + 1] ** 2).sum() + 1e-12), 1))
                 t["bands_db"].append(row)
@@ -416,15 +420,21 @@ def measure(r, name, only):
     if folder.exists():
         folder.rename(folder.with_name(name + datetime.now().strftime("-before-%Y%m%d-%H%M%S")))
     folder.mkdir(parents=True)
-    plan, done, howled = list(takes(r.m, only)), [], set()
+    plan, done, stopped = list(takes(r.m, only)), [], set()
     try:
         for i, p in enumerate(plan):
-            if p["line"] in howled:
+            if p["line"] in stopped:
                 continue
-            got = [r.take(p["sound"], p["seconds"], p["volts"], p["wait"], p["level"], p["hz"]) for _ in range(1 if p["brake"] else p["times"])]
-            howl = p["brake"] and howling(got[0][0], r.quiet_db)
-            if p["brake"] and not howl:   # the first is listened to before any more are played
-                got += [r.take(p["sound"], p["seconds"], p["volts"], p["wait"], p["level"], p["hz"]) for _ in range(p["times"] - 1)]
+            if p["say"]:
+                print("\n  " + p["say"] + "\n", flush=True)
+            again = lambda n: [r.take(p["sound"], p["seconds"], p["volts"], p["wait"], p["level"], p["hz"]) for _ in range(n)]
+            got = again(1)   # the first is listened to before any more are played
+            howl = p["stop"] == "howl" and howling(got[0][0], r.quiet_db)
+            flat = p["stop"] == "clip" and np.abs(got[0][0]).max() > 0.98
+            if howl or flat:
+                stopped.add(p["line"])
+            else:
+                got += again(p["times"] - 1)
             repeats, quiet = [y for y, _ in got], all(q for _, q in got)
             y, top = np.mean(repeats, axis=0), max(float(np.abs(v).max()) for v in repeats)
             file = "%03d-%s.flac" % (i, p["group"])
@@ -437,11 +447,10 @@ def measure(r, name, only):
                 t["times"], t["alike_percent"] = len(repeats), dict(zip(("all", "above_2k"), same_again(repeats)))
             if howl:
                 t["howled"] = True
-                howled.add(p["line"])
             done.append(t)
             told = ["%s %.2f" % v for v in p["volts"].items()] + [words % p[k] for k, words in (("hz", "%g Hz"), ("level", "at %g dB")) if p[k] is not None]
             print("%3d%%  %-12s %s  loudest %.0f dB%s%s%s%s" % (100 * (i + 1) / len(plan), p["group"], " ".join(told), db(top), "  CLIPPED" if top > 0.98 else "", "" if quiet else "  wasn't quiet first",
-                "  %d takes, %.1f%% alike, %.1f%% above 2 kHz" % (len(repeats), *t["alike_percent"].values()) if len(repeats) > 1 else "", "  HOWLING, so no higher" if howl else ""), flush=True)
+                "  %d takes, %.1f%% alike, %.1f%% above 2 kHz" % (len(repeats), *t["alike_percent"].values()) if len(repeats) > 1 else "", "  HOWLING, so no higher" if howl else "  so no louder" if flat else ""), flush=True)
     finally:
         (folder / "run.json").write_text(json.dumps({"module": r.m["name"], "when": datetime.now().isoformat(timespec="minutes"), "rate": RATE, "patch": r.m["patch"], "hands": r.m["hands"], "outputs": r.rig["outputs"], "takes": done}, indent=1))
 

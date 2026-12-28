@@ -22,7 +22,7 @@ SOUND = textwrap.dedent('''
         for k in range(step, n, step):
             m = len(y[k:k + step])
             y[k:k + step] = np.tanh(0.5 * into[k - step:k - step + m] + (0.25 + 0.2505 * volts) * y[k - step:k - step + m])
-        return y + noise
+        return np.clip(y * float(os.environ.get("PRETEND_HOT", 1)), -1, 1) + noise
     def playrec(x, rate, device, input_mapping, output_mapping, dtype):
         volts = float(Path(os.environ["PRETEND_VOLTS"]).read_text())
         x = np.asarray(x)[:, 0]
@@ -141,6 +141,16 @@ def main():
     y = sf.read(folder / click["file"])[0] * click["times_by"]
     at = int(np.abs(y).argmax()) * 1000 / 48000 - click["starts_at_ms"]
     assert abs(at - 40) < 1, at            # the made-up spring's first trip is 40 ms
+    m["plan"] = [{"group": "louder", "sound": "held", "seconds": 4, "levels": [-24, -12, -6, -0.5], "stop": "clip"},
+                 {"group": "highs", "sound": "slow", "seconds": 12, "levels": [-30], "hz": [400]},
+                 {"group": "tap", "sound": "none", "seconds": 3, "say": "Tap it now"}]
+    write()
+    assert "Tap it now" not in run("capture.py", "run", "spring", *port, PRETEND_SPRING="1", PRETEND_HOT="4")
+    takes = json.loads((folder / "results/spring.json").read_text())["takes"]
+    assert [t["level"] for t in takes if t["group"] == "louder"] == [-24, -12, -6] and takes[2]["clipped"] and not takes[1]["clipped"], takes
+    highs = dict(zip(takes[-1]["bands_hz"], takes[-1]["bands_db"][0]))
+    assert highs[250] is None and highs[1000] is not None, highs
+    assert "Tap it now" in run("capture.py", "run", "spring", "tap", *port, PRETEND_SPRING="1")
     print("\nEverything worked on the pretend rig.")
 
 

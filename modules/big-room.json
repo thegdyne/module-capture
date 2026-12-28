@@ -1,6 +1,7 @@
 {
   "name": "The Big Room, with a 4FB3A1B spring tank",
-  "volts": [0, 5],
+  "volts": [0, 1.75],
+  "quiet_db": -62,
   "patch": {
     "feedback": {"from": "cv1", "to": "CV FB"}
   },
@@ -13,6 +14,27 @@
   "home": {"feedback": 0},
   "quiet": {"feedback": 0},
   "howls": "feedback",
-  "checks": [],
-  "plan": []
+  "blind": {"last": "feedback", "wait": 1, "takes": {
+    "A": {"volts": {"feedback": 0}, "level": -24},
+    "B": {"volts": {"feedback": 0}, "level": -15},
+    "C": {"volts": {"feedback": 0}, "level": -6},
+    "D": {"volts": {"feedback": 1.45}, "level": -24}
+  }},
+  "checks": [
+    {"knob": "feedback", "kind": "longer", "least": 6, "sound": "click", "a": {}, "b": {"feedback": 1.5}}
+  ],
+  "plan": [
+    {"group": "home", "sound": "click", "seconds": 6, "times": 4},
+    {"group": "slow", "sound": "slow", "seconds": 25, "levels": [-36, -30, -24, -18], "times": 2, "stop": "clip"},
+    {"group": "slow-highs", "sound": "slow", "seconds": 25, "hz": [400], "levels": [-18, -12, -6, -3, -0.5], "times": 2, "stop": "clip"},
+    {"group": "clicks", "sound": "click", "seconds": 6, "levels": [-24, -18, -15, -12, -9, -6, -3, -0.5], "times": 4, "stop": "clip"},
+    {"group": "ticks", "sound": "tick", "seconds": 6, "levels": [-12, -6, -0.5], "times": 8, "stop": "clip"},
+    {"group": "home", "sound": "click", "seconds": 6, "times": 4},
+    {"group": "held", "sound": "held", "seconds": 8, "hz": [100, 200, 400, 800, 1600, 3200, 4500], "levels": [-24]},
+    {"group": "feedback", "sound": "click", "seconds": 10, "knob": "feedback", "between": [1.0, 1.55], "steps": 12, "times": 2, "wait": 3, "stop": "howl"},
+    {"group": "howl", "sound": "click", "seconds": 20, "with": {"feedback": 1.65}},
+    {"group": "home", "sound": "click", "seconds": 6, "times": 4},
+    {"group": "tap", "sound": "none", "seconds": 40, "say": "Count to 3, then TAP the tank 5 times, soft to hard. Wait 7 seconds after each one"},
+    {"group": "shake", "sound": "none", "seconds": 40, "say": "Count to 3, then SHAKE the tank 5 times, soft to hard. Wait 7 seconds after each one"}
+  ]
 }

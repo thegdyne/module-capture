@@ -37,12 +37,13 @@ You run the captures here. A second Claude, in the browser, writes the module fi
 - The first run was miswired and the old check passed it, because a howling reverb is never the same twice. That's why each check now looks for one particular change.
 
 ## Now: The Big Room, on the branch `spring`
-1. `capture.py patch big-room`, and give Gareth the list. Power amp off.
-2. `rig.py loud 3` needs him to read the meter, so he runs it himself. Then the cable goes from M6 output 3 to IN WET.
-3. `caffeinate -i .venv/bin/python first.py big-room`, about 10 minutes. It goes up to the first howl and straight back down.
-4. Listen to a few in `takes/big-room-first/`. Commit `results/big-room-first.json` and `rig.json`, push, and say it's ready for the browser.
-
-Don't fill in `checks`, `plan` or `quiet_db` yourself. The browser does that from those numbers.
+The first run is done. Read `modules/big-room.md`: some of the usual rules for a good run don't fit a real spring. The patch is unchanged.
+1. `caffeinate -i .venv/bin/python capture.py run big-room`, roughly 35 minutes.
+2. `caffeinate -i .venv/bin/python blind.py play spring A B C D --module big-room`, about 2 minutes. C may clip: say so and keep it.
+3. Copy the takes the browser needs: everything in `takes/big-room/` except the separate repeats, whose names end in `-1.flac`, `-2.flac` and so on, to `recordings/big-room/`. They come off the branch before it is merged.
+4. Copy `blind/big-room/*.flac` to `~/Downloads/Big Room/` for Gareth to hear.
+5. Commit `results/`, `blind/big-room/` and `recordings/`, and push.
+6. Gareth does the taps himself, in his own Terminal, as he has to see when to start: `capture.py run big-room tap`, then `capture.py run big-room shake`. Then copy those takes from `takes/big-room-tap/` and `takes/big-room-shake/` in the same way, and push.
 
 ## Before: Desmodus Versio
 Read `modules/desmodus-versio.md` for what is known.

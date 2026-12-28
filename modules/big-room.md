@@ -1,0 +1,15 @@
+# The Big Room, with a 4FB3A1B spring tank
+
+The aim: our own spring, with the real jangle and splash. Gareth judges it by ear, against the recordings.
+
+## Known, 28 Dec 2026 (`results/big-room-first.json`)
+- **M6 output 3 reaches 3.72 V** either way, from his meter. The rack runs at about 5 V, 2.6 dB more. So what it does at full rack level hasn't been measured.
+- **Hum:** about -67 dB, mostly 50 and 150 Hz.
+- **It bends when it's hit hard.** At 1 kHz the level coming back is steady up to -6 dB (1.9 V), 0.7 dB short at -3 (2.6 V) and 2.5 dB short at -0.5 (3.5 V). The third harmonic goes from 48 to 24 dB under the note over that range.
+- **200 Hz came back 31 dB louder than 1 kHz** for the same note in. Two pitches only, and a spring has peaks and dips, so the sweeps must say how much of that is the tank's tone.
+- **200 Hz overloads by -12 dB in.** Probably the M6's input, but the module's own output hasn't been ruled out. So the full sweep stops at -18, and a second one from 400 Hz up goes loud.
+- **CV FB:** nothing below about 1 V, then steep. 1.55 V still dies away, 1.6 hangs, 1.65 grows. `first.py` called 1.6 safe, and it isn't quite.
+
+## Good enough to push, for this one
+- It won't be 99% alike. Report `alike_percent` for the averaged takes, and the home takes, and don't re-record for it.
+- `slow`, `slow-highs`, `clicks` and `ticks` may each end with one CLIPPED take. That is how the loudest usable one is found. Anywhere else, clipping is a fault.

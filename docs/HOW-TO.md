@@ -123,10 +123,12 @@ Open it and change it for your module:
 |---|---|
 | `"quiet_db": -58` | How quiet it must be before each take. Only the figure `first.py` gives. Without it, -75 |
 | `"levels": [-30, -20, -10]` | In a line of the plan: the same sound at each loudness, in dB under the loudest your interface can go |
-| `"hz": [200, 1000]` | In a line of the plan, for `held`: which pitches |
+| `"hz": [200, 1000]` | In a line of the plan. For `held`, which pitches. For `slow`, where the sweep starts |
 | `"times": 8` | In a line of the plan: play it 8 times and average them, to get under the hum. Each one is kept, and it says how alike they were |
 | `"between": [0, 2]` | In a line of the plan: only that part of the knob's volts |
 | `"stop": "howl"` | In a line of the plan: go no higher once it howls |
+| `"stop": "clip"` | In a line of the plan: go no louder once your interface is overloaded. Leave that last take out of any sums |
+| `"say": "Tap it"` | In a line of the plan: something for your hands. It's shown as the recording starts, and only done when you ask for the group by name |
 
 [`desmodus-versio.json`](../modules/desmodus-versio.json) is a full one to look at.
 
