@@ -23,3 +23,25 @@ Sums and a rough model, not measurements.
 ## Good enough to push, for this one
 - It won't be 99% alike. Report `alike_percent` for the averaged takes, and the home takes, and don't re-record for it.
 - Nothing should reach full scale now. Loud takes will go flat at about 0.3: that is the Big Room, and it's wanted.
+
+## The main run, 28 Dec 2026 (`results/big-room.json`, sweeps as clicks in `results/clicks/big-room/`)
+45 takes, none clipped. Home takes 99.7 and 99.6% like the first. The sweeps repeat to 99.9% or better, highs included, so trust those. The clicks and ticks are hum and noise above 2 kHz at low levels.
+
+Read from the sweep at -24 dB, which is clean below about 200 Hz and above; the loud ones go into the output's ceiling:
+- **Two springs, and they are plain to see.** At 1 kHz the sound first arrives after 32.6 ms (spring 1) and 41.4 ms (spring 2), then at 98 and 164 (3 and 5 times spring 1), 124 and 207 (3 and 5 times spring 2). So it goes up and down: each repeat is two lengths later, 65 and 83 ms.
+- Fainter arrivals at 2 times each length, 65.4 and 82.8 ms, about 14 dB down.
+- **The drip:** the first arrival is later the higher it is: 32 ms at 1 kHz, 34 at 2, 37 at 3, 43 at 4, 49 at 4.5. It runs out at about 5.6 kHz. Nothing from the spring was seen above that.
+- **The space between the echoes fills in** within about 150 ms, soonest in the highs. That is the coils' unevenness scattering the sound, and I take it to be a large part of the jangle.
+- **How long it rings** (60 dB, from the first 20 dB): 125 Hz 4.7 s, 250 5.0, 500 4.4, 1k 4.0, 2k 3.2, 3k 2.5, 4k 2.1.
+- **Its tone:** against 1 kHz, 250 Hz is 24 dB up, 500 is 13 up, 2 kHz 14 down, 4 kHz 30 down.
+- **Some dry sound gets through at once,** with no delay, rising 6 dB an octave. It is louder than the spring's own first arrival from 2 kHz up. The schematic has a 2.2 pF capacitor across the tank that would do this. By a rough sum it is more than that part gives alone, so cables or the tank's coils may add to it.
+
+## Our library's spring against it (`Spaces.h`, type 5, its own settings)
+![Real and ours](../docs/pictures/spring-real-and-ours.png)
+- Three springs, not two, and its repeats come about twice as fast: 33, 37 and 41 ms apart, not 65 and 83.
+- The first sound is at 20 ms, not 33.
+- The highs pile up at 4 kHz and there is a second set of them above it. The real one has neither.
+- It rings for 2.3 s at 1 kHz, not 4.0, and is nearly level from 250 Hz to 4 kHz, where the real one falls 54 dB.
+- Its echoes stay separate and regular. The real ones break up into a haze.
+
+So new numbers alone won't do it. The haze, the tone and the way it bends all need building.
