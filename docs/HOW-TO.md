@@ -96,6 +96,9 @@ Open it and change it for your module:
 | `sweep` | What a tone control does, from 20 Hz to 20 kHz |
 | `tone` | How far and how fast the pitch moves |
 | `note` | What notes come back, for a shimmer or a distortion |
+| `tick` | A much shorter click. Use it when the highs matter, as `click` has little above 1.2 kHz |
+| `slow` | A long sweep, from 20 Hz to 20 kHz. The best one for a spring or anything noisy. What a perfect click would have done is worked out from it, and saved in `results/clicks/` |
+| `held` | One pitch for 2 seconds, then how it dies away |
 
 **For a check's `kind`,** choose the change that only the right cable could cause. `a` and `b` are the two settings to compare, and `least` is how big the change must be:
 
@@ -113,6 +116,17 @@ Open it and change it for your module:
 - Change **one knob at a time** from home.
 - Put a `home` group at the start, middle and end. If they don't match, something moved.
 - **Find out how slow each knob is first.** Some keep creeping for seconds after they're moved. Give those a `"wait"` in seconds.
+
+**If it hums, breaks up when it's hit hard, or howls,** plug it in as in step 8, then run `python first.py my-spring` before filling in `checks` and `plan`. It takes about 10 minutes, and says how much it hums, how loud it can be played, and where the feedback howls if you name that knob in `howls`. Before that, `python rig.py loud 3` measures how many volts output 3 of your interface can give. It needs your multimeter, on AC volts. Then you can use these:
+
+| In the file | What it does |
+|---|---|
+| `"quiet_db": -58` | How quiet it must be before each take. Only the figure `first.py` gives. Without it, -75 |
+| `"levels": [-30, -20, -10]` | In a line of the plan: the same sound at each loudness, in dB under the loudest your interface can go |
+| `"hz": [200, 1000]` | In a line of the plan, for `held`: which pitches |
+| `"times": 8` | In a line of the plan: play it 8 times and average them, to get under the hum. Each one is kept, and it says how alike they were |
+| `"between": [0, 2]` | In a line of the plan: only that part of the knob's volts |
+| `"stop": "howl"` | In a line of the plan: go no higher once it howls |
 
 [`desmodus-versio.json`](../modules/desmodus-versio.json) is a full one to look at.
 

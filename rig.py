@@ -4,6 +4,7 @@
     rig.py sound "<name>"         use this one
     rig.py meter <output>         correct a voltage output, with your multimeter: cv1, cv2, audio1 or audio2
     rig.py delay <out> <in>       how long sound takes to get out and back, with one cable from that output to that input
+    rig.py loud <out>             how many volts that output of the interface can give, with your multimeter on AC volts
 """
 import json, sys, time
 from datetime import date
@@ -93,6 +94,30 @@ def delay(rig, out, into):
     print("Saved: %.2f ms. It was %.2f." % (rig["round_trip_ms"], was))
 
 
+def loud(rig, out):
+    import sounddevice as sd
+    device = c.interface(sd, rig, 0, out)
+    print("Speakers off. One patch cable in output %d and nothing on its other end but the meter, on AC volts: one probe on the tip, one on the sleeve." % out)
+    x = 0.5 * np.sin(2 * np.pi * 100 * np.arange(120 * c.RATE) / c.RATE)
+    x[:4800] *= np.linspace(0, 1, 4800)
+    sd.play(x.astype(np.float32).reshape(-1, 1), c.RATE, device=device, mapping=[out])
+    try:
+        while True:
+            try:
+                said = float(input("A 100 Hz tone is playing, for 2 minutes. The meter says: ").strip().rstrip("Vv").replace(",", "."))
+            except ValueError:
+                print("  Just the number, such as 2.48")
+                continue
+            if 0.05 < said < 15:
+                break
+            print("  That can't be right. Is the meter on AC volts, and the cable in output %d? Read it again" % out)
+    finally:
+        sd.stop()
+    rig.setdefault("loudest_volts", {})[str(out)] = round(said * 2 ** 0.5 / 0.5, 2)
+    save(rig)
+    print("Saved. Output %d reaches %.1f V either way at its loudest." % (out, rig["loudest_volts"][str(out)]))
+
+
 if __name__ == "__main__":
     args, port = sys.argv[1:], None
     if "--port" in args:
@@ -106,5 +131,7 @@ if __name__ == "__main__":
         meter(rig, args[1], port)
     elif args[:1] == ["delay"] and len(args) == 3 and all(a.isdigit() for a in args[1:]):
         delay(rig, int(args[1]), int(args[2]))
+    elif args[:1] == ["loud"] and len(args) == 2 and args[1].isdigit():
+        loud(rig, int(args[1]))
     else:
         sys.exit(__doc__)

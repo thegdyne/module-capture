@@ -36,5 +36,13 @@ You run the captures here. A second Claude, in the browser, writes the module fi
 - From playing a sound to recording it takes 258.17 ms, measured with a cable from M6 output 3 to input 5. Until then it was taken as 261.6 ms, worked out from the Desmodus's own echoes, so `first_echo_ms` in results saved before this is 3.4 ms short. The blind test recordings and `model/score.py` still use 261.6, which matches each other.
 - The first run was miswired and the old check passed it, because a howling reverb is never the same twice. That's why each check now looks for one particular change.
 
-## Now: Desmodus Versio
-Read `modules/desmodus-versio.md` for what is known and what is next.
+## Now: The Big Room, on the branch `spring`
+1. `capture.py patch big-room`, and give Gareth the list. Power amp off.
+2. `rig.py loud 3` needs him to read the meter, so he runs it himself. Then the cable goes from M6 output 3 to IN WET.
+3. `caffeinate -i .venv/bin/python first.py big-room`, about 10 minutes. It goes up to the first howl and straight back down.
+4. Listen to a few in `takes/big-room-first/`. Commit `results/big-room-first.json` and `rig.json`, push, and say it's ready for the browser.
+
+Don't fill in `checks`, `plan` or `quiet_db` yourself. The browser does that from those numbers.
+
+## Before: Desmodus Versio
+Read `modules/desmodus-versio.md` for what is known.

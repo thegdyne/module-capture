@@ -1,0 +1,18 @@
+{
+  "name": "The Big Room, with a 4FB3A1B spring tank",
+  "volts": [0, 5],
+  "patch": {
+    "feedback": {"from": "cv1", "to": "CV FB"}
+  },
+  "audio": {"out": 3, "to": "IN WET", "in": [5], "from": ["OUT WET"], "through": [["Boredbrain Xport IN 1", "Boredbrain Xport OUT 1"]]},
+  "hands": {
+    "IN WET, FB CV": "fully right",
+    "FEEDBACK, IN W/D, PAN, PAN CV": "fully left",
+    "The tank": "flat, on something soft, away from power supplies, and nobody walking about"
+  },
+  "home": {"feedback": 0},
+  "quiet": {"feedback": 0},
+  "howls": "feedback",
+  "checks": [],
+  "plan": []
+}

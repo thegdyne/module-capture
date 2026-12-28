@@ -18,6 +18,7 @@ import soundfile as sf
 HERE = Path(__file__).resolve().parent
 RATE = 48000
 LEAD = 0.25
+QUIET_DB = -75    # silent enough to start a take. A module that hums gives its own "quiet_db", from first.py
 CHECK_WAIT = 12   # seconds from setting the knobs to the sound: a slow knob must have arrived
 
 
@@ -43,12 +44,16 @@ def load(name):
     for w in m["patch"].values():
         if w["from"] not in rig["outputs"]:
             stop("the rig has no output called " + w["from"])
-    for knobs in [m["home"], m["quiet"]] + [t.get("with", {}) for t in m["plan"]] + [c[k] for c in m["checks"] for k in "ab"]:
+    for knobs in [m["home"], m["quiet"]] + [t.get("with", {}) for t in m["plan"]] + [b["volts"] for b in m.get("blind", {}).get("takes", {}).values()] + [c[k] for c in m["checks"] for k in "ab"]:
         for knob, v in knobs.items():
             if knob not in m["patch"] or not low <= v <= high:
                 stop("%s at %s V isn't allowed by %s" % (knob, v, path.name))
     if set(m["home"]) != set(m["patch"]):
         stop("home must give every knob a voltage")
+    for p in m["plan"]:
+        a, b = p.get("between", [low, high])
+        if not low <= a <= b <= high:
+            stop("between %s and %s V isn't allowed by %s" % (a, b, path.name))
     return m, rig
 
 
@@ -116,6 +121,7 @@ class Rig:
         import sounddevice
         self.sd, self.m, self.rig = sounddevice, m, rig
         self.device = interface(sounddevice, rig, max(m["audio"]["in"]), m["audio"]["out"])
+        self.quiet_db = m.get("quiet_db", QUIET_DB)
         self.volts = Blackbird(rig, port)
         self.say = self.volts.say
 
@@ -135,27 +141,44 @@ class Rig:
         self.turn(self.m["quiet"])
         for _ in range(40):
             time.sleep(0.3)
-            if np.sqrt(np.mean(self.play(sound("none", 0.6))[RATE // 3:] ** 2)) < 10 ** (-75 / 20):
+            if np.sqrt(np.mean(self.play(sound("none", 0.6))[RATE // 3:] ** 2)) < 10 ** (self.quiet_db / 20):
                 return True
         return False
 
-    def take(self, kind, seconds, want, wait=1):
+    def take(self, kind, seconds, want, wait=1, level=None, hz=None):
         quiet = self.settle()
         self.turn(want)
         time.sleep(wait)
-        return self.play(sound(kind, seconds)), quiet
+        return self.play(sound(kind, seconds, level, hz)), quiet
 
     def close(self):
         self.turn(self.m["quiet"])
         self.volts.close()
 
 
-def sound(kind, seconds):
+def sound(kind, seconds, level=None, hz=None):
+    """level is how loud its loudest moment is, in dB under the most the interface can do. Without one, each has its own."""
     x = np.zeros(int(RATE * seconds), np.float32)
     at = int(LEAD * RATE)
     if kind == "click":
         n = RATE // 1000
         x[at:at + n] = 0.95 * np.sin(np.pi * np.arange(n) / n)
+    elif kind == "tick":   # a tenth of a millisecond: the click has nothing at 1.5, 2.5 and 3.5 kHz, and little above
+        x[at:at + 5] = 0.95 * np.sin(np.pi * (np.arange(5) + 0.5) / 5)
+    elif kind == "slow":   # the sweep, stretched to leave 5 s at the end for the tail
+        long = seconds - LEAD - 5
+        if long < 5:
+            stop("a slow sweep needs at least 11 seconds")
+        t, r = np.arange(int(long * RATE)) / RATE, np.log(1000)
+        s = 0.3 * np.sin(2 * np.pi * 20 * long / r * (np.exp(t * r / long) - 1))
+        s[:480] *= np.linspace(0, 1, 480)
+        s[-480:] *= np.linspace(1, 0, 480)
+        x[at:at + len(s)] = s
+    elif kind == "held":   # one pitch for 2 s, then nothing
+        s = 0.3 * np.sin(2 * np.pi * (hz or 1000) * np.arange(2 * RATE) / RATE)
+        s[:240] *= np.linspace(0, 1, 240)
+        s[-240:] *= np.linspace(1, 0, 240)
+        x[at:at + len(s)] = s
     elif kind == "sweep":
         t, r = np.arange(2 * RATE) / RATE, np.log(1000)
         s = 0.3 * np.sin(2 * np.pi * 20 * 2 / r * (np.exp(t * r / 2) - 1))
@@ -173,6 +196,10 @@ def sound(kind, seconds):
         x[at:at + n] = s
     elif kind != "none":
         stop("no sound called " + kind)
+    if level is not None:
+        if level > 0:
+            stop("a level can't be over 0 dB")
+        x *= 10 ** (level / 20) / max(np.abs(x).max(), 1e-9)
     return x
 
 
@@ -228,23 +255,52 @@ KINDS = {
 }
 
 
+def above(y, hz):
+    """Only what is above hz. The ends are left off, so that cutting into a hum there can't look like a sound."""
+    n = np.arange(-500, 501)
+    f = -2 * hz / RATE * np.sinc(2 * hz / RATE * n) * np.hamming(1001)
+    f[500] += 1
+    size = 1 << (len(y) + 1000).bit_length()
+    return np.fft.irfft(np.fft.rfft(y, size, axis=0) * np.fft.rfft(f, size)[:, None], size, axis=0)[1000:len(y)]
+
+
 def heard(y):
-    """Did a sound come back? It has to stand well clear of what was there before the sound was played."""
-    return np.abs(y).max() > 10 * np.abs(y[:RATE // 5]).max()
+    """Did a sound come back? It has to stand well clear of what was there before the sound was played.
+    Mains hum can hide one, so it counts too if it stands as clear with everything under 1 kHz taken away."""
+    clear = lambda v, n: np.abs(v[n:]).max() > 10 * np.abs(v[:n]).max()
+    return clear(y, RATE // 5) or clear(above(y, 1000), RATE // 5 - 1000)
+
+
+def howling(y, quiet_db):
+    """Is it feeding itself? Growing at the end, or loud and not dying away. A steady hum is neither."""
+    level = lambda v: db(np.sqrt(np.mean(v ** 2)))
+    before, now = level(y[-3 * RATE:-2 * RATE]), level(y[-RATE:])
+    return bool(now > quiet_db + 6 and now > before + 1 or now > quiet_db + 30 and now > before - 1)
+
+
+def same_again(repeats):
+    """How alike repeats of one take are, in percent: each against every other, the middle one. All of it, then above 2 kHz."""
+    out = []
+    for hear in (lambda y: y, lambda y: above(y, 2000)):
+        v = [hear(y)[int(LEAD * RATE):].ravel() for y in repeats]
+        out.append(round(100 * float(np.median([np.corrcoef(a, b)[0, 1] for i, a in enumerate(v) for b in v[:i]])), 2))
+    return out
 
 
 def check(r):
+    if not r.m["checks"]:
+        stop("this module's file has no checks yet, so nothing would prove the cables. Do python first.py first")
     print("Checking the cables", flush=True)
     bad = []
     for c in r.m["checks"]:
-        a, quiet = r.take(c["sound"], 6, c["a"], CHECK_WAIT)
+        a, quiet = r.take(c["sound"], 6, c["a"], CHECK_WAIT, c.get("level"))
         if not a.any():
             stop("%s sends nothing at all. Is this program allowed the microphone?" % r.rig["interface"][0])
         if not quiet:
             stop("the module won't go quiet. Check the cables and knobs in: capture.py patch")
-        same = alike(a, r.take(c["sound"], 6, c["a"], CHECK_WAIT)[0]) if c["kind"] == "differs" else 100
+        same = alike(a, r.take(c["sound"], 6, c["a"], CHECK_WAIT, c.get("level"))[0]) if c["kind"] == "differs" else 100
         work, words = KINDS[c["kind"]]
-        b = r.take(c["sound"], 6, c["b"], CHECK_WAIT)[0]
+        b = r.take(c["sound"], 6, c["b"], CHECK_WAIT, c.get("level"))[0]
         if not heard(a) and not heard(b):
             sound = r.m["audio"]
             stop("no sound is coming back, only noise. Check the cable to %s, and the ones from %s. Nothing has been measured" % (sound["to"], " and ".join(sound["from"])))
@@ -258,15 +314,26 @@ def check(r):
 
 
 def takes(m, only):
-    low, high = m["volts"]
-    for p in m["plan"]:
+    for n, p in enumerate(m["plan"]):
         if only and p["group"] not in only:
             continue
+        low, high = p.get("between", m["volts"])
         for i in range(p.get("steps", 1)):
             want = dict(p.get("with", {}))
             if "knob" in p:
-                want[p["knob"]] = round(low + (high - low) * i / (p["steps"] - 1), 4)
-            yield p["group"], p["sound"], p["seconds"], want, p.get("wait", 1)
+                want[p["knob"]] = round(low + (high - low) * i / max(1, p.get("steps", 1) - 1), 4)
+            for hz in p.get("hz", [None]):
+                for level in p.get("levels", [None]):
+                    yield {"line": n, "group": p["group"], "sound": p["sound"], "seconds": p["seconds"], "volts": want, "wait": p.get("wait", 1),
+                           "level": level, "hz": hz, "times": p.get("times", 1), "brake": p.get("stop") == "howl"}
+
+
+def unfold(x, y):
+    """What one perfect click would have brought back, worked out from a sweep x and what came back, y."""
+    size = 2 * len(x)
+    a, b = np.fft.rfft(x, size), np.fft.rfft(y, size)
+    power = np.abs(a) ** 2
+    return np.fft.irfft(b * np.conj(a) / (power + 1e-5 * power.max()), size)
 
 
 def echoes(y, most=60):
@@ -307,15 +374,23 @@ def numbers(name, rig):
         y, _ = sf.read(folder / t["file"], always_2d=True)
         n = RATE // 10
         t["level_db"] = [[round(db(np.sqrt(np.mean(y[k:k + n, s] ** 2))), 1) for k in range(0, len(y) - n + 1, n)] for s in range(y.shape[1])]
-        if t["sound"] == "click":
+        if t["sound"] in ("click", "tick"):
             t["first_echo_ms"] = round(first(y) - 1000 * LEAD - rig["round_trip_ms"], 2)
             t["echoes"] = echoes(y)
         if t["sound"] == "note":   # what is in each second of the tail, on each side
             t["peaks"] = [[peaks(y[k:k + RATE, s]) for k in range(RATE // 2, len(y) - RATE + 1, RATE)] for s in range(y.shape[1])]
         if t["sound"] == "tone":
             t["movement"] = [movement(y[:, s]) for s in range(y.shape[1])]
-        if t["sound"] == "sweep":
-            x = np.abs(np.fft.rfft(sound("sweep", len(y) / RATE)))
+        if t["sound"] == "slow":   # small enough to commit. Dirt from the driver lands before the start, each harmonic at its own time
+            x = sound("slow", len(y) / RATE, t.get("level"))
+            click = np.stack([np.roll(unfold(x, y[:, s]), 3 * RATE)[:9 * RATE] for s in range(y.shape[1])], 1)
+            top = np.abs(click).max() / 0.9
+            path = HERE / "results" / "clicks" / name / t["file"]
+            path.parent.mkdir(parents=True, exist_ok=True)
+            sf.write(path, click / top, RATE, subtype="PCM_24")
+            t["as_a_click"] = {"file": str(path.relative_to(HERE)), "times_by": round(float(top), 8), "starts_at_ms": round(3000 + rig["round_trip_ms"], 2)}
+        if t["sound"] in ("sweep", "slow"):
+            x = np.abs(np.fft.rfft(sound(t["sound"], len(y) / RATE, t.get("level"))))
             z = np.abs(np.fft.rfft(y, axis=0))
             bands = [round(1000 * 2 ** (k / 3)) for k in range(-16, 13)]
             t["bands_hz"] = bands
@@ -341,14 +416,32 @@ def measure(r, name, only):
     if folder.exists():
         folder.rename(folder.with_name(name + datetime.now().strftime("-before-%Y%m%d-%H%M%S")))
     folder.mkdir(parents=True)
-    plan, done = list(takes(r.m, only)), []
+    plan, done, howled = list(takes(r.m, only)), [], set()
     try:
-        for i, (group, kind, seconds, want, wait) in enumerate(plan):
-            y, quiet = r.take(kind, seconds, want, wait)
-            file, top = "%03d-%s.flac" % (i, group), float(np.abs(y).max())
+        for i, p in enumerate(plan):
+            if p["line"] in howled:
+                continue
+            got = [r.take(p["sound"], p["seconds"], p["volts"], p["wait"], p["level"], p["hz"]) for _ in range(1 if p["brake"] else p["times"])]
+            howl = p["brake"] and howling(got[0][0], r.quiet_db)
+            if p["brake"] and not howl:   # the first is listened to before any more are played
+                got += [r.take(p["sound"], p["seconds"], p["volts"], p["wait"], p["level"], p["hz"]) for _ in range(p["times"] - 1)]
+            repeats, quiet = [y for y, _ in got], all(q for _, q in got)
+            y, top = np.mean(repeats, axis=0), max(float(np.abs(v).max()) for v in repeats)
+            file = "%03d-%s.flac" % (i, p["group"])
             sf.write(folder / file, y, RATE, subtype="PCM_24")
-            done.append({"file": file, "group": group, "sound": kind, "volts": {**r.m["home"], **want}, "top_db": round(db(top), 1), "clipped": top > 0.98, "started_quiet": quiet, "wait_s": wait})
-            print("%3d%%  %-12s %s  loudest %.0f dB%s%s" % (100 * (i + 1) / len(plan), group, " ".join("%s %.2f" % v for v in want.items()), db(top), "  CLIPPED" if top > 0.98 else "", "" if quiet else "  wasn't quiet first"), flush=True)
+            t = {"file": file, "group": p["group"], "sound": p["sound"], "volts": {**r.m["home"], **p["volts"]}, "top_db": round(db(top), 1), "clipped": top > 0.98, "started_quiet": quiet, "wait_s": p["wait"]}
+            t.update({k: p[k] for k in ("level", "hz") if p[k] is not None})
+            if len(repeats) > 1:   # the file is the average. Each one is kept as well
+                for n, v in enumerate(repeats):
+                    sf.write(folder / ("%03d-%s-%d.flac" % (i, p["group"], n + 1)), v, RATE, subtype="PCM_24")
+                t["times"], t["alike_percent"] = len(repeats), dict(zip(("all", "above_2k"), same_again(repeats)))
+            if howl:
+                t["howled"] = True
+                howled.add(p["line"])
+            done.append(t)
+            told = ["%s %.2f" % v for v in p["volts"].items()] + [words % p[k] for k, words in (("hz", "%g Hz"), ("level", "at %g dB")) if p[k] is not None]
+            print("%3d%%  %-12s %s  loudest %.0f dB%s%s%s%s" % (100 * (i + 1) / len(plan), p["group"], " ".join(told), db(top), "  CLIPPED" if top > 0.98 else "", "" if quiet else "  wasn't quiet first",
+                "  %d takes, %.1f%% alike, %.1f%% above 2 kHz" % (len(repeats), *t["alike_percent"].values()) if len(repeats) > 1 else "", "  HOWLING, so no higher" if howl else ""), flush=True)
     finally:
         (folder / "run.json").write_text(json.dumps({"module": r.m["name"], "when": datetime.now().isoformat(timespec="minutes"), "rate": RATE, "patch": r.m["patch"], "hands": r.m["hands"], "outputs": r.rig["outputs"], "takes": done}, indent=1))
 

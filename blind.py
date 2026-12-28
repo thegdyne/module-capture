@@ -1,7 +1,7 @@
 """Real sounds through the module, to compare by ear with our copy. Recordings go in blind/ and are committed.
 
     blind.py make                 write blind/dry.flac: drums, a spoken sentence, plucked chords, silence
-    blind.py play <tag> <setting...>   e.g. blind.py play lim A B C D
+    blind.py play <tag> <setting...>   e.g. blind.py play lim A B C D. Another module: add --module big-room
     blind.py note <tag> <size>    the note at Regen 2.2 V with Size at <size> volts
 """
 import json, subprocess, sys, tempfile, time
@@ -15,7 +15,6 @@ import capture as c
 
 FOLDER = c.HERE / "blind"
 SENTENCE = "The rain stopped just after four, so we walked down to the harbour."
-SETTINGS = {"A": (2.5, 0, 1.5), "B": (1.25, 5, 1.9), "C": (3.4, 1.5, 2.2), "D": (2.5, 0, 4.0)}   # Size, Dense, Regen in volts
 
 
 def make():
@@ -70,33 +69,38 @@ def make():
     print("blind/dry.flac: %.1f s, peak %.1f dB, speech %.1f s" % (len(x) / R, c.db(np.abs(x).max()), len(voice) / R))
 
 
-def record(r, start, x):
-    """Set the knobs, anything slow first and Regen last, then play x and record it."""
+def record(r, start, x, last="regen", wait=12):
+    """Set the knobs, anything slow first and the feedback last, then play x and record it."""
     quiet = r.settle()
-    r.turn({**start, "regen": 0})
-    time.sleep(12)
+    r.turn({**start, last: r.m["quiet"][last]})
+    time.sleep(wait)
     r.turn(start)
     time.sleep(1)
     return r.play(x), quiet
 
 
-def play(tag, wanted):
-    m, rig = c.load("desmodus-versio")
+def play(tag, wanted, module):
+    """The settings are "blind" in the module's file. The Desmodus's recordings are in blind/, any other's in a folder of its own."""
+    m, rig = c.load(module)
+    b = m.get("blind") or c.stop("modules/%s.json has no blind settings yet" % module)
+    folder = FOLDER if module == "desmodus-versio" else FOLDER / module
     dry, rate = sf.read(FOLDER / "dry.flac", dtype="float32")
     x = np.concatenate([dry, np.zeros(rate, np.float32)])   # a second more, for the time round the loop
-    log = FOLDER / "takes.json"
-    done = json.loads(log.read_text()) if log.exists() else {"note": "each recording starts when dry.flac starts playing; the round trip of %.1f ms is not taken off. Left and right are the module's Out L and Out R, through the Xport" % rig["round_trip_ms"], "takes": {}}
+    folder.mkdir(exist_ok=True)
+    log = folder / "takes.json"
+    note = "each recording starts when dry.flac starts playing; the round trip of %.1f ms is not taken off. The sides are the module's %s" % (rig["round_trip_ms"], " and ".join(m["audio"]["from"]))
+    done = json.loads(log.read_text()) if log.exists() else {"note": note, "takes": {}}
     r = c.Rig(m, rig)
     try:
         for name in wanted:
-            size, dense, regen = SETTINGS[name]
-            want = {"size": size, "dense": dense, "regen": regen, "tone": 2.5}
-            y, quiet = record(r, want, x)
+            want, level = b["takes"][name]["volts"], b["takes"][name].get("level")
+            loud = 1 if level is None else 10 ** (min(0, level) / 20) / np.abs(x).max()
+            y, quiet = record(r, want, x * np.float32(loud), b["last"], b["wait"])
             file, top = "%s-%s.flac" % (name, tag), float(np.abs(y).max())
-            if (FOLDER / file).exists():
-                (FOLDER / file).rename(FOLDER / (file[:-5] + datetime.now().strftime("-before-%H%M%S.flac")))
-            sf.write(FOLDER / file, y, c.RATE, subtype="PCM_24")
-            done["takes"][file] = {"volts": want, "switch": tag, "top_db": round(c.db(top), 1), "clipped": top > 0.98, "started_quiet": quiet}
+            if (folder / file).exists():
+                (folder / file).rename(folder / (file[:-5] + datetime.now().strftime("-before-%H%M%S.flac")))
+            sf.write(folder / file, y, c.RATE, subtype="PCM_24")
+            done["takes"][file] = {"volts": want, "switch": tag, "top_db": round(c.db(top), 1), "clipped": top > 0.98, "started_quiet": quiet, **({} if level is None else {"level": level})}
             log.write_text(json.dumps(done, indent=1) + "\n")
             print(file, "loudest %.1f dB" % c.db(top), "CLIPPED" if top > 0.98 else "", "" if quiet else "wasn't quiet first", flush=True)
     finally:
@@ -122,11 +126,16 @@ def note(tag, size):
 
 
 if __name__ == "__main__":
+    module = "desmodus-versio"
+    if "--module" in sys.argv:
+        i = sys.argv.index("--module")
+        module = sys.argv[i + 1]
+        del sys.argv[i:i + 2]
     what = sys.argv[1]
     if what == "make":
         make()
     elif what == "play":
-        play(sys.argv[2], sys.argv[3:])
+        play(sys.argv[2], sys.argv[3:], module)
     elif what == "note":
         note(sys.argv[2], sys.argv[3])
     else:
