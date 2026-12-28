@@ -172,7 +172,34 @@ def alike(a, b):
     return 100 * float(np.corrcoef(a, b)[0, 1])
 
 
+def movement(x):
+    """How the pitch and level of the 1 kHz tone move on one side, from 1 s in."""
+    n = len(x)
+    f = np.fft.fftfreq(n, 1 / RATE)
+    a = np.fft.ifft(np.where((f > 400) & (f < 2500), 2 * np.fft.fft(x), 0))[RATE:n - RATE // 4]
+    env, k = np.abs(a), np.ones(480) / 480
+    w = env[1:] ** 2
+    hz = np.angle(a[1:] * np.conj(a[:-1])) * RATE / (2 * np.pi)
+    hz = (np.convolve(hz * w, k, "valid") / (np.convolve(w, k, "valid") + 1e-20))[::48]   # 1000 a second
+    env = np.convolve(env, k, "valid")[::48]
+    cents = 1200 * np.log2(np.clip(hz, 100, 4000) / 1000)
+    p = np.abs(np.fft.rfft((cents - cents.mean()) * np.hanning(len(cents)), 1 << 17)) ** 2
+    f = np.fft.rfftfreq(1 << 17, 0.001)
+    p[(f < 0.1) | (f > 50)] = 0
+    low, high = np.percentile(cents, [1, 99])
+    quiet, loud = np.percentile(env, [1, 99])
+    return {"cents_low": round(float(low), 1), "cents_high": round(float(high), 1), "cents_per_s": round(float(np.sqrt(np.mean((np.diff(cents) * 1000) ** 2)))),
+            "strongest_hz": round(float(f[p.argmax()]), 2), "level_db": round(db(env.mean()), 1), "level_range_db": round(db(loud) - db(quiet), 1)}
+
+
+def swing(y):
+    m = movement(y[:, 0])
+    return m["cents_high"] - m["cents_low"]
+
+
 KINDS = {
+    "wobbles": (lambda a, b, same: swing(b) - swing(a), "pitch swings %.0f cents more"),
+    "quicker": (lambda a, b, same: movement(b[:, 0])["strongest_hz"] - movement(a[:, 0])["strongest_hz"], "wobble got %.1f Hz quicker"),
     "moves": (lambda a, b, same: abs(first(b) - first(a)), "first echo moved %.0f ms"),
     "longer": (lambda a, b, same: db(np.sqrt(np.mean(b[2 * RATE:4 * RATE] ** 2))) - db(np.sqrt(np.mean(a[2 * RATE:4 * RATE] ** 2))), "tail got %.0f dB louder"),
     "louder": (lambda a, b, same: db(np.sqrt(np.mean(b ** 2))) - db(np.sqrt(np.mean(a ** 2))), "%.0f dB louder"),
@@ -256,6 +283,8 @@ def numbers(name, rig):
             t["echoes"] = echoes(y)
         if t["sound"] == "note":   # what is in each second of the tail, on each side
             t["peaks"] = [[peaks(y[k:k + RATE, s]) for k in range(RATE // 2, len(y) - RATE + 1, RATE)] for s in range(y.shape[1])]
+        if t["sound"] == "tone":
+            t["movement"] = [movement(y[:, s]) for s in range(y.shape[1])]
         if t["sound"] == "sweep":
             x = np.abs(np.fft.rfft(sound("sweep", len(y) / RATE)))
             z = np.abs(np.fft.rfft(y, axis=0))
