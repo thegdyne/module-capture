@@ -3,7 +3,7 @@
   "round_trip_ms": 261.6,
   "outputs": {
     "cv1": {"number": 1, "socket": "CV Out 1, green, third across", "zero": 0.0320, "gain": 0.9811, "checked": "28 Dec 2026, new supply, with his meter: 0.0319 1.01365 2.484 4.9375 at 0, 1, 2.5, 5 V"},
-    "cv2": {"number": 2, "socket": "CV Out 2, green, fourth across", "zero": 0, "gain": 1, "checked": "not yet on the new supply"},
+    "cv2": {"number": 2, "socket": "CV Out 2, green, fourth across", "zero": 0.0361, "gain": 0.9875, "checked": "28 Dec 2026, new supply, with his meter: 0.0360 1.0242 2.504 4.974 at 0, 1, 2.5, 5 V"},
     "audio1": {"number": 3, "socket": "Audio Out 1, blue, third across", "zero": 0, "gain": 1, "checked": "not yet on the new supply"},
     "audio2": {"number": 4, "socket": "Audio Out 2, blue, fourth across", "zero": 0, "gain": 1, "checked": "not yet on the new supply"}
   },
