@@ -60,6 +60,18 @@
    "top_db": -8.8,
    "clipped": false,
    "started_quiet": true
+  },
+  "C-shm.flac": {
+   "volts": {
+    "size": 3.4,
+    "dense": 1.5,
+    "regen": 2.2,
+    "tone": 2.5
+   },
+   "switch": "shm",
+   "top_db": -9.5,
+   "clipped": false,
+   "started_quiet": true
   }
  }
 }
