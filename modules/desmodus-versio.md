@@ -51,7 +51,6 @@ The aim: our own reverb, Wash, that behaves like it. Gareth wants every control,
 - The Speed knob does nothing more from about 2.8 V up, on either side of Index.
 - The take at Speed 3.44 V has 33 cents where its neighbours have 46, steadily. Probably a Size jump, not proven.
 - Left side, Out R: level moves up to 24 dB, as its two paths cancel. Out L moves 5 to 8 dB.
-- The cable checks and tone figures are on branch `measure-movement`, not yet on `main`.
 
 ## The first switch, read from the numbers in the browser, 28 Dec
 From `desmodus-versio-lim`, `-lim-note`, `-dst` and `-shm`. Size 2.5 V.
@@ -68,7 +67,9 @@ From `desmodus-versio-lim`, `-lim-note`, `-dst` and `-shm`. Size 2.5 V.
 - **Regen has no glide.** Stepping 0 to 2.2 V and back, the tone's level changed within 0.3 s, most of which is the trip through the loop (`desmodus-versio-regen-step.json`).
 - **FSU in silence at Size 0.5 and 1.25 V** (`desmodus-versio-fsu-silent-0.5`, `-1.25`): again the noise lasts as long as FSU is held. Peaks near -3 dB, louder than at Size 2.5 V (-9).
 - The note on SHM at Size 0.5 V: `desmodus-versio-shm-note-size0.5.json`. 2000 Hz is there within the first second.
-- `blind.py` and `moves.py`, which made these, are on branch `note-sound`.
+
+- **FSU recordings:** `fsu/` holds `fsu`, `fsu-silent`, `fsu-silent-0.5` and `fsu-silent-1.25` as FLAC (Out L and Out R). Hold and let-go times are in the matching `results/` files.
+- `note-sound` and `measure-movement` are now merged into `main`, so `moves.py`, `blind.py` and the tone movement figures are all there.
 
 ## Switches, ducking and FSU, 28 Dec
 From the maker's manual: **SHM is a one octave shift that feeds back into the input, and DST is slight saturation in place of the limiter.**
@@ -124,4 +125,4 @@ Everything in `results/old-supply/` was taken before (its Dense in `desmodus-ver
 3. Done: the Xport, Regen without clipping, and Dense settled, 28 Dec. Done: `dense` with sound in In R (`desmodus-versio-in-r`).
 4. Done: Index and Speed, 28 Dec.
 5. Done: the switches, 28 Dec.
-6. Done: FSU and ducking, 28 Dec. `moves.py` and the `note` sound are on branch `note-sound`, the tone movement figures on `measure-movement`. Neither is on `main` yet.
+6. Done: FSU and ducking, 28 Dec.
