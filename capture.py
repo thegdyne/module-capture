@@ -118,10 +118,10 @@ class Rig:
                 return True
         return False
 
-    def take(self, kind, seconds, want):
+    def take(self, kind, seconds, want, wait=1):
         quiet = self.settle()
         self.turn(want)
-        time.sleep(1)
+        time.sleep(wait)
         return self.play(sound(kind, seconds)), quiet
 
     def close(self):
@@ -202,7 +202,7 @@ def takes(m, only):
             want = dict(p.get("with", {}))
             if "knob" in p:
                 want[p["knob"]] = round(low + (high - low) * i / (p["steps"] - 1), 4)
-            yield p["group"], p["sound"], p["seconds"], want
+            yield p["group"], p["sound"], p["seconds"], want, p.get("wait", 1)
 
 
 def echoes(y, most=60):
@@ -261,11 +261,11 @@ def measure(r, name, only):
     folder.mkdir(parents=True)
     plan, done = list(takes(r.m, only)), []
     try:
-        for i, (group, kind, seconds, want) in enumerate(plan):
-            y, quiet = r.take(kind, seconds, want)
+        for i, (group, kind, seconds, want, wait) in enumerate(plan):
+            y, quiet = r.take(kind, seconds, want, wait)
             file, top = "%03d-%s.flac" % (i, group), float(np.abs(y).max())
             sf.write(folder / file, y, RATE, subtype="PCM_24")
-            done.append({"file": file, "group": group, "sound": kind, "volts": {**r.m["home"], **want}, "top_db": round(db(top), 1), "clipped": top > 0.98, "started_quiet": quiet})
+            done.append({"file": file, "group": group, "sound": kind, "volts": {**r.m["home"], **want}, "top_db": round(db(top), 1), "clipped": top > 0.98, "started_quiet": quiet, "wait_s": wait})
             print("%3d%%  %-12s %s  loudest %.0f dB%s%s" % (100 * (i + 1) / len(plan), group, " ".join("%s %.2f" % v for v in want.items()), db(top), "  CLIPPED" if top > 0.98 else "", "" if quiet else "  wasn't quiet first"), flush=True)
     finally:
         (folder / "run.json").write_text(json.dumps({"module": r.m["name"], "when": datetime.now().isoformat(timespec="minutes"), "rate": RATE, "patch": r.m["patch"], "hands": r.m["hands"], "outputs": r.rig["outputs"], "takes": done}, indent=1))
