@@ -14,8 +14,15 @@ The aim: our own reverb, Wash, that behaves like it. Gareth wants every control,
     6.7 after 1 s, 3.1 after 2 s, 0.7 after 4 s and none at 10 s. Falling is about the same. Size does not do this.
     I take it to be the module, though the meter can't show how fast Audio Out 1 moves. Turning the knob by hand would settle it.
   - The level of each path never changes: about -29.7, -45.6 and -61.4 dB for the first three rounds, at every setting. The energy stays the same within 0.1 dB from 0.5 V up.
-  - Paths found: first round 1 left, 2 right; second round 3 and 3; third about 17 and 16, some too close to part. Slid back together with their signs, they give the echoes at Dense 0.
-- Sound goes in In L only. The first round is 6 dB louder on the right because two paths land together there.
+  - **All the paths, first two rounds** (`desmodus-versio.json` for In L, `desmodus-versio-in-r.json` for In R). Times at Dense 5 V, Size 2.5 V, Regen 0; all are 169.7 (first round) or 254.6 (second) at Dense 0.
+
+    | Sound in | Out L, first round | Out R, first round | Out L, second | Out R, second |
+    |---|---|---|---|---|
+    | In L | 142.9 | 70.4, 103.9 | 162.5, 196.0, 213.5 | 152.2, 167.0, 174.5 |
+    | In R | none | 69.9 to 70.4 | 161.3, 211.9 | 173.2 |
+
+    So In R never reaches Out L in the first round. Each first-round path is -30.6 dB and each second-round one about -46.5 dB, whichever input. Third round: about 15 to each output from In L, too close to part reliably.
+- The first round is 6 dB louder on the right with sound in In L because two paths land together there at Dense 0.
 - **Regen** also sets how loud the first echo is: 18 dB from bottom to middle. At 0 V each round is 16 dB quieter. It doesn't fade from about 2.5 to 3.25 V (a flat spot), and grows from about 3.5 V.
 - Dense made no difference with Size at its shortest.
 
@@ -35,12 +42,13 @@ Everything in `results/old-supply/` was taken before (its Dense in `desmodus-ver
 - Regen's loudest peak is -0.4 dB from full scale. Nothing clipped, but another run could.
 - Whether Regen or Tone glide like Dense has not been timed. Their takes follow a 1 s wait (Tone now 12 s).
 - The Xport figures in `rig.json` were measured on the old supply.
+- A smaller shift, 0.19 ms, shows in some takes. The first In R run failed the home takes on it (79% alike). The repeat passed (99.99%).
 - A Size jump can make the Dense cable check fail with the cable fine. It passed both times in this run.
 
 ## Next, in order
 1. Done: Size, Dense, Tone and Regen with LIM and JMP, 28 Dec.
 2. Done: the meter on all four outputs, again on the new supply.
-3. Done: the Xport, Regen without clipping, and Dense settled, 28 Dec. Still to do: `dense` once more with sound in In R only, so that all the paths are known.
+3. Done: the Xport, Regen without clipping, and Dense settled, 28 Dec. Done: `dense` with sound in In R (`desmodus-versio-in-r`).
 4. **Index and Speed.** Needs its own module file, `desmodus-versio-movement.json`: Index and Speed on the two Audio Outs, their knobs fully left, Size and Regen as they are, Dense and Tone back to hand (left, and noon). Index off is 2.5 V. Play `tone` and measure how the pitch and level move. To the left it is random, so measure how far and how fast, not the path.
 5. **The switches,** one short run each, with Gareth flipping them: DST, SHM, then BND and LRP. For BND, move Size while the tone plays.
 6. **FSU,** from Pulse Out 1: `bb.pulseout[1]:high()` and `:low()`. `capture.py` doesn't do this yet.
