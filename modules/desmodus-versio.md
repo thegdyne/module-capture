@@ -63,6 +63,13 @@ From `desmodus-versio-lim`, `-lim-note`, `-dst` and `-shm`. Size 2.5 V.
 - **It comes in on the right, and before the first ordinary echo:** 93 to 167 ms, against 169.3. It is never sooner than one step (84.85 ms), so I read it as: one delay, then the shifter, then out. The time changes from take to take, as a shifter that reads in overlapping pieces would do. That is why SHM's home takes are 98.4% alike, not 99.9%.
 - Not worked out: the length of the shifter's pieces, and exactly where its output goes back in. The manual says "into the input".
 
+## Last takes, 28 Dec. Recording is finished
+- **Blind test:** `blind/dry.flac` (drums, speech, plucked chords, silence) and what came back: `A-` to `D-lim`, `C-dst`, `C-shm`. Settings are in `blind/takes.json`. Tone 2.5 V, JMP. Nothing clipped.
+- **Regen has no glide.** Stepping 0 to 2.2 V and back, the tone's level changed within 0.3 s, most of which is the trip through the loop (`desmodus-versio-regen-step.json`).
+- **FSU in silence at Size 0.5 and 1.25 V** (`desmodus-versio-fsu-silent-0.5`, `-1.25`): again the noise lasts as long as FSU is held. Peaks near -3 dB, louder than at Size 2.5 V (-9).
+- The note on SHM at Size 0.5 V: `desmodus-versio-shm-note-size0.5.json`. 2000 Hz is there within the first second.
+- `blind.py` and `moves.py`, which made these, are on branch `note-sound`.
+
 ## Switches, ducking and FSU, 28 Dec
 From the maker's manual: **SHM is a one octave shift that feeds back into the input, and DST is slight saturation in place of the limiter.**
 Short runs, one switch at a time: `desmodus-versio-lim`, `-dst`, `-shm` (and `-lim-note`). The note is 1000 and 1300 Hz for 60 ms at Regen 2.2 V.
@@ -106,7 +113,7 @@ Everything in `results/old-supply/` was taken before (its Dense in `desmodus-ver
 
 ## Not right yet
 - Regen's loudest peak is -0.4 dB from full scale. Nothing clipped, but another run could.
-- Whether Regen or Tone glide like Dense has not been timed. Their takes follow a 1 s wait (Tone now 12 s).
+- Whether Tone glides like Dense has not been timed (its takes wait 12 s). Regen does not.
 - The Xport figures in `rig.json` were measured on the old supply.
 - A smaller shift, 0.19 ms, shows in some takes. The first In R run failed the home takes on it (79% alike). The repeat passed (99.99%).
 - A Size jump can make the Dense cable check fail with the cable fine. It passed both times in this run.

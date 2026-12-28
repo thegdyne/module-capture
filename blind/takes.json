@@ -1,0 +1,77 @@
+{
+ "note": "each recording starts when dry.flac starts playing; the round trip of 261.6 ms is not taken off. Left and right are the module's Out L and Out R, through the Xport",
+ "takes": {
+  "A-lim.flac": {
+   "volts": {
+    "size": 2.5,
+    "dense": 0,
+    "regen": 1.5,
+    "tone": 2.5
+   },
+   "switch": "lim",
+   "top_db": -12.1,
+   "clipped": false,
+   "started_quiet": true
+  },
+  "B-lim.flac": {
+   "volts": {
+    "size": 1.25,
+    "dense": 5,
+    "regen": 1.9,
+    "tone": 2.5
+   },
+   "switch": "lim",
+   "top_db": -10.1,
+   "clipped": false,
+   "started_quiet": true
+  },
+  "C-lim.flac": {
+   "volts": {
+    "size": 3.4,
+    "dense": 1.5,
+    "regen": 2.2,
+    "tone": 2.5
+   },
+   "switch": "lim",
+   "top_db": -9.1,
+   "clipped": false,
+   "started_quiet": true
+  },
+  "D-lim.flac": {
+   "volts": {
+    "size": 2.5,
+    "dense": 0,
+    "regen": 4.0,
+    "tone": 2.5
+   },
+   "switch": "lim",
+   "top_db": -3.4,
+   "clipped": false,
+   "started_quiet": true
+  },
+  "C-dst.flac": {
+   "volts": {
+    "size": 3.4,
+    "dense": 1.5,
+    "regen": 2.2,
+    "tone": 2.5
+   },
+   "switch": "dst",
+   "top_db": -8.8,
+   "clipped": false,
+   "started_quiet": true
+  },
+  "C-shm.flac": {
+   "volts": {
+    "size": 3.4,
+    "dense": 1.5,
+    "regen": 2.2,
+    "tone": 2.5
+   },
+   "switch": "shm",
+   "top_db": -9.5,
+   "clipped": false,
+   "started_quiet": true
+  }
+ }
+}
