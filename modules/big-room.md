@@ -45,3 +45,11 @@ Read from the sweep at -24 dB, which is clean below about 200 Hz and above; the 
 - Its echoes stay separate and regular. The real ones break up into a haze.
 
 So new numbers alone won't do it. The haze, the tone and the way it bends all need building.
+
+## By hand: taps and shakes, 28 Dec 2026 (`recordings/big-room-tap/`, `recordings/big-room-shake/`)
+Good enough to build a crash from. No more needed.
+- **Taps:** one faint (1.6 s in) and four strong (10, 17, 24.5 and 30 s). Broad noise all at once up to 5 kHz and over, with no drip at the front, then the highs go first and the lows ring on.
+- **Shakes:** four gentle ones that are nearly all rumble under 150 Hz, and three big ones (17, 20.5 and 37 s). In the big ones there are separate clicks through the tail, for 2 to 3 s: I take those to be the coils knocking together. The last one is cut off after 3 s by the end of the recording.
+- The loud ones reach the output's ceiling, about 0.3 of full scale.
+- So a gentle knock and a crash aren't one sound at two levels: past some point the coils start hitting. Where that point is hasn't been measured.
+- The shakes were recorded without the quiet check. Hum was 4 to 5 dB up by then, mostly at 150 Hz, as the tank had been moved.
