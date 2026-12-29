@@ -31,3 +31,25 @@ A 111.19 Hz, B 177.72. Loudest take about -6 dB, nothing clipped, hiss far down.
 - **Every knob has settled within about 0.6 s.** The slower figures in the results (Fold 1.0 s, Modulate 1.9) are the last of a small wobble, a few percent in Modulate, and not the knob still moving.
 - Morph: a saw at 5 V, with even notes from about half way.
 - Everything rides on a slow tilt. The output blocks steady voltages, and so may the M6. That has to be in the model or taken off the recordings.
+
+## PM, worked out from the sitting, 29 Dec 2026 (`model/two-oscillators/pm.py`)
+Every knob is full at 4.93 V. Below, a knob goes from 0 to 1. All odd shapes are the same for minus.
+- **One curve is used everywhere:** `curve(x) = 2x - x*x`.
+- **Morph:** 0 is a triangle put through the curve, which passes for a sine. It fades to the plain triangle at a half. Then the triangle's tip slides over, from a quarter of the cycle to its very start: a saw that falls.
+- **Damp:** A is at `curve(1 - damp)` and B at `curve(damp)`. A, B and the two multiplied are added, held to 1, and go through the curve.
+- **Fold:** a plain triangle folder, that turns back at `1 - 0.9 * fold`, and is brought up to the same loudness after. All of it after the curve.
+- **Modulate,** in whole cycles, in straight lines between quarter points. The middle values were fitted; that they are straight lines to round numbers is a reading of them, borne out by the score.
+
+| Modulate | 0 | 1/4 | 1/2 | 3/4 | 1 |
+|---|---|---|---|---|---|
+| B pushes A | 0 | 1 | 1/2 | 1/4 | 0 |
+| A pushes B | 0 | 0 | 1/4 | 3/4 | 1 |
+
+So it doesn't snap off at the top, as I first said. It fades out **for A**, which is all that's heard with Damp down.
+- **Samples:** 512 to a cycle for each oscillator, at its own pitch. 256 and 1024 fit worse. Each push is smoothed by an eighth at every sample of either. Only measured at 111 and 178 Hz: whether it is 512 at every pitch isn't known.
+- **The pulse** puts both at the middle of the cycle. The output then goes through a 4.1 Hz highpass.
+
+**Score, one fixed model, nothing fitted to a single take:** the 60 random settings held back are 0.27 dB out in tone (median; third octaves, down to 50 dB under the loudest) and 2.0 dB at worst. Wave for wave, 11% out over 90 ms. The worst are high Fold with high Modulate, where the two feed each other and a hair's difference grows. Moving all four at once: 0.4 dB out, 50 ms at a time.
+
+**The recordings stop at about 22 kHz,** sharply, though they were asked for at 96. It looks as if the Mac had the M6 at 44.1 and converted. Nothing audible is missing. Set it to 96 in Audio MIDI Setup before another run.
+**VO takes 0 to 3 are SS:** the tool went on before the switch was flicked. SS doesn't start the same way at every pulse once Damp is up, which fooled it.
