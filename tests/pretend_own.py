@@ -3,12 +3,12 @@
 Two sines pushing each other's phase, a folder, and a pulse that starts both again. It only has to have the right things in it: it isn't a
 model of any real one. Works on Mac and Linux.
 """
-import json, os, pty, re, shutil, subprocess, sys, tempfile, textwrap, threading, tty
+import json, os, pty, re, shutil, subprocess, sys, tempfile, textwrap, threading, time, tty, urllib.request
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SOUND = textwrap.dedent('''
-    import json, os, time, numpy as np
+    import json, os, threading, time, numpy as np
     from pathlib import Path
     has, now, count = lambda k: os.environ.get("PRETEND_" + k), {}, [0]
     def query_devices(): return [{"name": "Pretend 4", "max_input_channels": 6, "max_output_channels": 4}]
@@ -24,7 +24,7 @@ SOUND = textwrap.dedent('''
         morph, fold, mod, damp = (u + (v - u) * move for u, v in zip(was, to))
         count[0] += 1
         rng = np.random.default_rng(count[0])                         # different for every take, and the same every time this is run
-        hz = np.array([110.0 * (1.003 if has("NUDGE") and count[0] > int(has("NUDGE")) else 1), 178.0]) * (2 ** (rng.normal(0, 20, 2) / 1200) if has("DRIFTS") else 1)
+        hz = np.array([110.0, 178.0]) * (2 ** (rng.normal(0, 20, 2) / 1200) if has("DRIFTS") else 1)
         phase = 2 * np.pi * (hz[:, None] * t + rng.random((2, 1)))
         up = np.flatnonzero(x > 0.4)
         if len(up) and not has("NO_SYNC"):
@@ -43,6 +43,23 @@ SOUND = textwrap.dedent('''
             y = 1.5 * y - 0.5 * y ** 3                                # rounded off, so there is some 3A from the start
         y = 2 / np.pi * np.arcsin(np.sin(np.pi / 2 * y * (1 + fold)))
         return (0.3 * y * (0 if has("SILENCE") else 1) + 1e-5 * rng.standard_normal(n)).astype(np.float32)
+    class InputStream:                                               # all the time, for tuning. The pitches are wherever the hand has put them
+        def __init__(self, device, samplerate, channels, dtype, callback):
+            self.rate, self.channels, self.tell, self.on = samplerate, channels, callback, True
+        def start(self): threading.Thread(target=self.go, daemon=True).start()
+        def stop(self): self.on = False
+        def close(self): pass
+        def go(self):
+            phase, n, due = np.zeros(2), self.rate // 20, time.time()
+            while self.on:
+                hz, damp = json.loads(Path(os.environ["PRETEND_PITCH"]).read_text()), read()[3] / 5
+                p = phase[:, None] + 2 * np.pi * np.array([[hz["a"]], [hz["b"]]]) * np.arange(1, n + 1) / self.rate
+                phase, (a, b) = p[:, -1] % (2 * np.pi), np.sin(p)
+                if has("B_FIRST"): a, b = b, a
+                y = (1 - damp) * (a + b) / 2 + damp * a * b if has("TIMES") else (1 - damp) * a + damp * b + (1 - damp) * damp * a * b
+                self.tell(np.repeat(0.3 * y[:, None], self.channels, 1).astype(np.float32), n, None, None)
+                due += n / self.rate
+                time.sleep(max(0, due - time.time()))
     def playrec(x, rate, device, input_mapping, output_mapping, dtype):
         assert rate == 96000 and x.min() >= 0
         now.update(x=np.asarray(x)[:, 0], rate=rate, volts=read(), began=time.time())
@@ -57,7 +74,7 @@ SOUND = textwrap.dedent('''
 
 def main():
     folder = Path(tempfile.mkdtemp())
-    for name in ("capture.py", "own_sound.py"):
+    for name in ("capture.py", "own_sound.py", "tune.py"):
         shutil.copy(REPO / name, folder)
     (folder / "modules").mkdir()
     (folder / "sounddevice.py").write_text(SOUND)
@@ -105,9 +122,47 @@ def main():
     result = lambda name: json.loads((folder / "results" / name).read_text())
 
     assert "use own_sound.py" in run("capture.py", "run", "own", good=False)
-    assert "Right way round" in run("own_sound.py", "tune", "own", say="\n", PRETEND_NUDGE="8")
-    assert "Right way round" in run("own_sound.py", "tune", "own", say="\n", PRETEND_NUDGE="4", PRETEND_TIMES="1")
-    assert "neither moved" in run("own_sound.py", "tune", "own", say="\n", good=False)
+    def by_hand(a, b, fine=2.0, **more):
+        """Somebody who only does what the window says. Coarse is clumsy, and Fine only reaches a couple of semitones."""
+        print("\n$ own_sound.py tune own  (from %g and %g Hz)%s" % (a, b, "".join("  (%s)" % k for k in more)), flush=True)
+        at, put = {"a-coarse": a, "b-coarse": b, "a-fine": 0.0, "b-fine": 0.0}, folder / "pitch.json"
+        def write_pitch():
+            part = put.with_suffix(".new")
+            part.write_text(json.dumps({k: at[k + "-coarse"] * 2 ** (at[k + "-fine"] / 12) for k in "ab"}))
+            part.replace(put)
+        write_pitch()
+        p = subprocess.Popen([sys.executable, "own_sound.py", "tune", "own", *port], cwd=folder, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                             env={**os.environ, "PRETEND_VOLTS": str(volts), "PRETEND_PITCH": str(put), "NO_WINDOW": "1", "PYTHONUNBUFFERED": "1", **more})
+        url, began, told = p.stdout.readline().split()[-1], time.time(), []
+        assert b"<title>Tuning" in urllib.request.urlopen(url).read()
+        while time.time() - began < 90:
+            s = json.loads(urllib.request.urlopen(url + "state").read())
+            if not told or told[-1] != (s["knob"], s["do"]):
+                told.append((s["knob"], s["do"]))
+            if s["do"] == "done":
+                break
+            way = {"right": 1, "left": -1, "either": 1}.get(s["do"], 0)
+            if way and s["knob"].endswith("coarse"):
+                at[s["knob"]] *= 2 ** (way * (0.25 if abs(s["off"]) < 300 else 1) / 12)
+            elif way:
+                at[s["knob"]] = max(-fine, min(fine, at[s["knob"]] + way * 0.05))
+            write_pitch()
+            time.sleep(0.1)
+        if told[-1][1] != "done":
+            p.kill()
+            print("  stuck. It said:", told[-12:], at, s)
+        said = p.stdout.read()
+        p.wait()
+        print("  %.0f s. It said: %s\n  %s" % (time.time() - began, ", ".join(" ".join(t) for t in told), said.strip()), flush=True)
+        assert "Right way round" in said and p.returncode == 0
+        now = json.loads(put.read_text())
+        assert abs(now["a"] / 110 - 1) < 0.03 and abs(now["b"] / 178 - 1) < 0.03, now
+        assert len(told) < 40, "it keeps changing its mind"
+
+    by_hand(500, 505)                       # both at noon, nearly the same
+    by_hand(60, 45, PRETEND_B_FIRST="1")    # the other one heard at home, and B under A
+    by_hand(400, 300, PRETEND_TIMES="1")    # both heard at once, and they have to cross
+    by_hand(3000, 18)                       # one too high for a tune, one too low to hear
     assert "almost nothing" in run("own_sound.py", "check", "own", good=False, PRETEND_SILENCE="1")
     said = run("own_sound.py", "check", "own")
     assert said.count("works") == 4

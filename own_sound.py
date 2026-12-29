@@ -1,7 +1,7 @@
 """For a module with two oscillators in it, that makes its own sound. Nothing is played into it but a pulse to start it again.
 
     own_sound.py patch <module>             what to plug in where
-    own_sound.py tune  <module>             says how far to turn each pitch, while you turn it
+    own_sound.py tune  <module>             opens a window that says which pitch knob to turn, which way, and when to stop
     own_sound.py first <module>             the cables, does the pulse make it repeat, how slow is each knob, what do the cables add
     own_sound.py check <module>             only the cables
     own_sound.py run   <module> [group...]  the cables, then everything in the plan
@@ -19,7 +19,6 @@ import capture as c
 
 RATE = c.RATE = 96000      # its false notes and squeals are wanted, so nothing may be lost under 48 kHz
 PULSE_AT = 0.25            # seconds into a take
-NEAR = 25                  # cents: near enough, when tuning
 UP = 12                    # dB a line has to rise by to count
 SEEN = -50                 # dB under the loudest line: anything fainter isn't there
 LINES = [(i, j) for i in range(9) for j in range(-8, 9) if 0 < i + abs(j) <= 8 and (i or j > 0)]
@@ -389,42 +388,6 @@ def run(r, name, only):
     print("results/%s.json: %d takes, %d clipped. The pitch at home moved by up to %.2f cents over the run" % (tag, len(done), sum(t["clipped"] for t in done), moved))
 
 
-def tune(r):
-    want = [r.m["tuned"]["a"], r.m["tuned"]["b"]]
-    print("Pitch A to %g Hz, then Pitch B to %g. Coarse first, then Fine. It only has to be near. Ctrl-C stops.\n" % tuple(want), flush=True)
-    near = 0
-
-    def hear(seconds=0.6):
-        def at(v):
-            r.turn(v)
-            time.sleep(0.5)
-            return r.record(seconds + 0.2, False)[RATE * 3 // 10:]
-        return both_notes(r, at)
-
-    def words(f, g):
-        off = cents(f, g)
-        return "%7.1f Hz, %s" % (f, "good" if abs(off) < NEAR else "turn %s, %s" % ("DOWN" if off > 0 else "UP", "%.1f octaves" % abs(off / 1200) if abs(off) > 900 else "%.1f semitones" % abs(off / 100)))
-    while near < 3:
-        f = hear()
-        if len(f) == 2:
-            print("  lower note (A) %-34s  higher note (B) %s" % (words(f[0], want[0]), words(f[1], want[1])), flush=True)
-            near = near + 1 if all(abs(cents(p, q)) < NEAR for p, q in zip(f, want)) else 0
-        else:
-            near = 0
-            print("  " + ("only one note, %.1f Hz. The other may be the same, or too low or high to hear" % f[0] if f else "nothing heard"), flush=True)
-    was = hear(1.5)
-    input("\nBoth good. Now to be sure which is which: turn Pitch A Fine a tiny bit, leave B alone, and press Enter ")
-    now = hear(1.5)
-    if len(was) < 2 or len(now) < 2:
-        c.stop("lost one of the notes. Run tune again")
-    moved = [abs(cents(p, q)) for p, q in zip(now, was)]
-    if max(moved) < 2:
-        c.stop("neither moved. Run tune again, and turn it a bit further at the end")
-    if moved[1] > moved[0]:
-        c.stop("they're the wrong way round: that moved the higher one. Run tune again, with Pitch A as the lower note")
-    print("Right way round. A is %.1f Hz and B is %.1f. Leave the pitch knobs alone now" % tuple(now))
-
-
 def main(args):
     if len(args) < 2 or args[0] not in ("patch", "tune", "first", "check", "run"):
         sys.exit(__doc__)
@@ -445,7 +408,8 @@ def main(args):
     r = Own(m, rig, port)
     try:
         if what == "tune":
-            tune(r)
+            import tune
+            tune.tune(r)
         elif what == "first":
             first(r, name)
         elif what == "check":

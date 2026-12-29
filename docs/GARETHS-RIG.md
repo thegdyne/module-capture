@@ -41,7 +41,7 @@ You run the captures here. A second Claude, in the browser, writes the module fi
 It makes its own sound, so it's `own_sound.py`, not `capture.py`. Read `modules/loquelic-iteritas.md` first. **This is only the short first run, about 6 minutes.** The main run waits for what it finds.
 1. `.venv/bin/python tests/pretend_own.py`, about 3 minutes. Stop if it doesn't pass.
 2. `.venv/bin/python own_sound.py patch loquelic-iteritas`. Give Gareth the list. **Power amp off:** it never goes quiet.
-3. `tune` needs his hands and his own Terminal. Give him the whole line, with the folder in it: `own_sound.py tune loquelic-iteritas`. Wait until he says it told him "Right way round".
+3. `tune` needs his hands and his own Terminal. Give him the whole line, with the folder in it: `.venv/bin/python own_sound.py tune loquelic-iteritas`. It opens a window that says which knob, which way, and when to stop. Wait until he says tuning is done.
 4. `caffeinate -i .venv/bin/python own_sound.py first loquelic-iteritas`, in the background.
 5. Look at some of the recordings. Is any wave flat on top? Say how loud it is.
 6. Copy `takes/loquelic-iteritas-first/` to `recordings/loquelic-iteritas-first/`. Commit that and `results/loquelic-iteritas-first.json` to this branch, and push. **Do this even if a check says NOT AS EXPECTED:** that is a finding, and the browser needs to see it. Change no check.
