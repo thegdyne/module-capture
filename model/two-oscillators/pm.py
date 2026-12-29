@@ -34,7 +34,7 @@ def wave(k,h,ph,n=2048):
 import numba as nb
 FULL=4.93; LEVEL=.28923; T0=428.5
 @nb.njit(cache=True,fastmath=False)
-def par(x): return x*(2-abs(x))
+def par(x): return x*(2-np.abs(x))
 @nb.njit(cache=True)
 def osc(p,m):
     p=p-np.floor(p)

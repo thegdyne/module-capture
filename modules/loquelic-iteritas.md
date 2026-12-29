@@ -53,3 +53,34 @@ So it doesn't snap off at the top, as I first said. It fades out **for A**, whic
 
 **The recordings stop at about 22 kHz,** sharply, though they were asked for at 96. It looks as if the Mac had the M6 at 44.1 and converted. Nothing audible is missing. Set it to 96 in Audio MIDI Setup before another run.
 **VO takes 0 to 3 are SS:** the tool went on before the switch was flicked. SS doesn't start the same way at every pulse once Damp is up, which fooled it.
+
+## VO and SS, 29 Dec 2026 (`model/two-oscillators/`)
+Same knobs, curve, waves and folder as PM, and the same 4.93 V. Each starts from the manual's code. The numbers are from the recordings.
+
+**VO**
+- **A plays an octave up.** The manual doesn't say so.
+- A goes through the folder, then is multiplied by a burst that B starts again every cycle, made louder by `1 + 1.8 * morph * (1 - damp)` (2, probably), held to 1, and rounded by the curve. So here the folder comes before the rounding.
+- **The burst** rises from wherever it was, towards 1.52, until it reaches 1. Then it falls away for ever. The fall takes `0.039 + 2.28 * damp^2` of B's cycles to drop to 37%. The rise is `0.011 + 0.21 * damp - 0.035 * damp^2`. Fitted, and the rise is the least sure part.
+- **Modulate** pushes A by the burst, 0 to 1 cycle, in a straight line.
+- **Master B:** B starts A again, half way through its cycle, the same place as the pulse. **Master A:** A starts the burst again, at that same point.
+
+**SS**
+- **B plays two octaves up,** and the third oscillator is at the difference: 4B - A. The manual doesn't say so.
+- `(A - a*C) / (1 + 1/128 + a*a - 2*a*B) / 3`, C being the third. **Damp is a, up to 7/8.** Made louder by `1 + 5 * morph`, held to 1, rounded, then folded.
+- B is a quarter of a cycle on, plus half of Morph.
+- **Modulate:** B pushes A, 0 to 1 cycle, in a straight line. Not smoothed.
+- 256 steps for a cycle of A or B, half of PM. Other counts fit worse.
+- **The pulse doesn't start the third one again.** So SS never repeats exactly once Damp is up. That is what sent the tool on to VO early.
+
+**Score, on held back takes** (tone, third octaves, down to 50 dB under the loudest):
+
+| | Typical | Worst |
+|---|---|---|
+| PM | 0.27 dB | 2.0 |
+| VO | 0.75 dB | 3.1 |
+| SS | 1.7 dB | 4.2 |
+| VO, master B | 1.9 dB | 3.7 |
+| VO, master A | 2.3 dB | 16.8 |
+
+In SS the notes themselves were within 1 dB where they were looked at (Modulate alone). The rest is faint false notes, 30 dB and more down. Master A's worst are takes whose wave is close (6 to 36% out): everything is locked to A, so whole bands have next to nothing in them, and I take the big numbers to be noise there. Not proved.
+**Not known:** any of it at other pitches. Master wasn't recorded in PM or SS, only read from the code. No verdict by ear yet.
