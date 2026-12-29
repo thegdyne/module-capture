@@ -30,12 +30,16 @@ def stop(why):
     sys.exit("STOP: " + why)
 
 
+def limits(m, knob):
+    """The voltages one jack may be given: its own, or the module's."""
+    return m["patch"][knob].get("volts", m["volts"])
+
+
 def load(name):
     path = HERE / "modules" / (name + ".json")
     if not path.exists():
         stop("no such module. There is: " + ", ".join(sorted(p.stem for p in path.parent.glob("*.json"))))
     m, rig = json.loads(path.read_text()), json.loads((HERE / "rig.json").read_text())
-    low, high = m["volts"]
     used = [w["from"] for w in m["patch"].values()]
     if len(m["audio"].get("through", m["audio"]["in"])) != len(m["audio"]["in"]):
         stop("through must give a pair for every input")
@@ -46,14 +50,18 @@ def load(name):
             stop("the rig has no output called " + w["from"])
     for knobs in [m["home"], m["quiet"]] + [t.get("with", {}) for t in m["plan"]] + [b["volts"] for b in m.get("blind", {}).get("takes", {}).values()] + [c[k] for c in m["checks"] for k in "ab"]:
         for knob, v in knobs.items():
-            if knob not in m["patch"] or not low <= v <= high:
+            if knob not in m["patch"] or not limits(m, knob)[0] <= v <= limits(m, knob)[1]:
                 stop("%s at %s V isn't allowed by %s" % (knob, v, path.name))
     if set(m["home"]) != set(m["patch"]):
         stop("home must give every knob a voltage")
     for p in m["plan"]:
-        a, b = p.get("between", [low, high])
-        if not low <= a <= b <= high:
-            stop("between %s and %s V isn't allowed by %s" % (a, b, path.name))
+        for knob in [p["knob"]] if "knob" in p else p.get("knobs", []):
+            if knob not in m["patch"]:
+                stop("the plan turns %s, which isn't in the patch" % knob)
+            low, high = limits(m, knob)
+            a, b = p.get("between", [low, high])
+            if not low <= a <= b <= high:
+                stop("between %s and %s V isn't allowed by %s" % (a, b, path.name))
     return m, rig
 
 
@@ -126,10 +134,13 @@ class Rig:
         self.say = self.volts.say
 
     def turn(self, want):
-        low, high = self.m["volts"]
+        """All of them in one line, so they change together."""
+        line = []
         for knob, volts in {**self.m["home"], **want}.items():
+            low, high = limits(self.m, knob)
             o = self.rig["outputs"][self.m["patch"][knob]["from"]]
-            self.say("output[%d].volts = %.4f" % (o["number"], (min(high, max(low, volts)) - o["zero"]) / o["gain"]))
+            line.append("output[%d].volts = %.4f" % (o["number"], (min(high, max(low, volts)) - o["zero"]) / o["gain"]))
+        self.say("; ".join(line))
 
     def play(self, x):
         a = self.m["audio"]
@@ -318,7 +329,7 @@ def takes(m, only):
     for n, p in enumerate(m["plan"]):
         if p["group"] not in only if only else p.get("say"):   # one that needs hands is only done when it's asked for by name
             continue
-        low, high = p.get("between", m["volts"])
+        low, high = p.get("between", limits(m, p["knob"]) if "knob" in p else m["volts"])
         for i in range(p.get("steps", 1)):
             want = dict(p.get("with", {}))
             if "knob" in p:
@@ -471,6 +482,8 @@ def main(args):
     tag = "-".join([name] + [g for g in only])   # some groups only: kept apart from the full set
     if what == "patch":
         return show(m, rig)
+    if m.get("makes_sound"):
+        stop("this one makes its own sound, so use own_sound.py")
     if what in ("check", "run"):
         r = Rig(m, rig, port)
         try:

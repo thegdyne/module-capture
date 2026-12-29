@@ -37,6 +37,10 @@ You run the captures here. A second Claude, in the browser, writes the module fi
 - From playing a sound to recording it takes 258.17 ms, measured with a cable from M6 output 3 to input 5. Until then it was taken as 261.6 ms, worked out from the Desmodus's own echoes, so `first_echo_ms` in results saved before this is 3.4 ms short. The blind test recordings and `model/score.py` still use 261.6, which matches each other.
 - The first run was miswired and the old check passed it, because a howling reverb is never the same twice. That's why each check now looks for one particular change.
 
+## Now
+Nothing is running. The Loquelic is finished: both sessions are recorded, modelled and in the library.
+
 ## Done
+- **Loquelic Iteritas:** `modules/loquelic-iteritas.md`. It became `ComplexOscillator.h`. Its recordings are on the branch `loquelic`.
 - **Desmodus Versio:** `modules/desmodus-versio.md`. It became `Wash.h`.
 - **The Big Room:** `modules/big-room.md`. It became `SpringTank.h`. Its raw recordings are on the branch `spring`, in `recordings/`.

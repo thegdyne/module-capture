@@ -1,0 +1,92 @@
+{
+  "name": "Loquelic Iteritas: the two pitches, with Modulate and Damp",
+  "makes_sound": true,
+  "volts": [0, 5],
+  "tuned": {"a": 55, "b": 89},
+  "other": {"damp": 5},
+  "both": {"damp": 2.5},
+  "patch": {
+    "pitch-a": {"from": "cv1", "to": "Pitch A", "volts": [0, 5.8]},
+    "pitch-b": {"from": "cv2", "to": "Pitch B", "volts": [0, 5.8]},
+    "mod": {"from": "audio1", "to": "Modulate"},
+    "damp": {"from": "audio2", "to": "Damp"}
+  },
+  "audio": {"out": 3, "to": "Sync", "in": [5], "from": ["Out, by way of the Boredbrain passive attenuator"], "through": [["Boredbrain Xport IN 1", "Boredbrain Xport OUT 1"]], "note": "Morph and Fold stay empty. The attenuator is the Splix: Out into one side jack, the other side empty, the single end to the Xport. Its wheel stays taped."},
+  "hands": {
+    "Morph, Fold, Modulate, Damp": "fully left",
+    "Algorithm": "PM, down, to begin with",
+    "master": "in the middle, to begin with",
+    "Pitch A and B, Coarse and Fine": "own_sound.py tune says how far. It has to be in this patch, so that there is 0 V on both",
+    "Power amp": "off. This one never goes quiet"
+  },
+  "home": {"pitch-a": 0, "pitch-b": 0, "mod": 0, "damp": 0},
+  "quiet": {"pitch-a": 0, "pitch-b": 0, "mod": 0, "damp": 0},
+  "wait": 0.8,
+  "checks": [],
+  "stages": [
+    {"stage": "pm", "say": "PM, master middle", "algorithm": "PM", "master": "middle", "hold_at": {"damp": 2.5}, "cables": true, "plan": [
+      {"group": "home", "times": 2},
+      {"group": "a", "knob": "pitch-a", "steps": 25, "with": {"pitch-b": 1, "mod": 1}},
+      {"group": "b", "knob": "pitch-b", "steps": 25, "with": {"pitch-a": 1, "mod": 4, "damp": 5}},
+      {"group": "a-damp", "knob": "pitch-a", "steps": 13, "with": {"pitch-b": 2, "damp": 2.5}},
+      {"group": "b-damp", "knob": "pitch-b", "steps": 13, "with": {"pitch-a": 2, "damp": 2.5}},
+      {"group": "mod-high", "knob": "mod", "steps": 17, "with": {"pitch-a": 3.1, "pitch-b": 3.4, "damp": 2.5}},
+      {"group": "home", "times": 2},
+      {"group": "random", "random": 120, "seed": 11},
+      {"group": "home", "times": 2}
+    ]},
+    {"stage": "pm-a", "say": "PM, master A", "algorithm": "PM", "master": "A", "hold_at": {"damp": 2.5}, "first": "flick master to A", "plan": [
+      {"group": "home", "times": 2},
+      {"group": "a", "knob": "pitch-a", "steps": 7, "with": {"damp": 2.5}},
+      {"group": "b", "knob": "pitch-b", "steps": 7, "with": {"damp": 2.5}},
+      {"group": "random", "random": 44, "seed": 12},
+      {"group": "home", "times": 2}
+    ]},
+    {"stage": "pm-b", "say": "PM, master B", "algorithm": "PM", "master": "B", "hold_at": {"damp": 2.5}, "first": "flick master to B", "plan": [
+      {"group": "home", "times": 2},
+      {"group": "a", "knob": "pitch-a", "steps": 7, "with": {"damp": 2.5}},
+      {"group": "b", "knob": "pitch-b", "steps": 7, "with": {"damp": 2.5}},
+      {"group": "random", "random": 44, "seed": 13},
+      {"group": "home", "times": 2}
+    ]},
+    {"stage": "ss-b", "say": "SS, master B", "algorithm": "SS", "master": "B", "hold_at": {}, "first": "flick Algorithm to SS, the middle", "plan": [
+      {"group": "home", "times": 2},
+      {"group": "a", "knob": "pitch-a", "steps": 7, "with": {"damp": 2.5}},
+      {"group": "b", "knob": "pitch-b", "steps": 7, "with": {"damp": 2.5}},
+      {"group": "random", "random": 44, "seed": 14},
+      {"group": "home", "times": 2}
+    ]},
+    {"stage": "ss-a", "say": "SS, master A", "algorithm": "SS", "master": "A", "hold_at": {}, "first": "flick master to A", "plan": [
+      {"group": "home", "times": 2},
+      {"group": "a", "knob": "pitch-a", "steps": 7, "with": {"damp": 2.5}},
+      {"group": "b", "knob": "pitch-b", "steps": 7, "with": {"damp": 2.5}},
+      {"group": "random", "random": 44, "seed": 15},
+      {"group": "home", "times": 2}
+    ]},
+    {"stage": "ss", "say": "SS, master middle", "algorithm": "SS", "master": "middle", "hold_at": {}, "first": "flick master to the middle", "plan": [
+      {"group": "home", "times": 2},
+      {"group": "a", "knob": "pitch-a", "steps": 25, "with": {"pitch-b": 1, "mod": 1}},
+      {"group": "b", "knob": "pitch-b", "steps": 25, "with": {"pitch-a": 1, "mod": 4, "damp": 5}},
+      {"group": "a-damp", "knob": "pitch-a", "steps": 13, "with": {"pitch-b": 2, "damp": 2.5}},
+      {"group": "b-damp", "knob": "pitch-b", "steps": 13, "with": {"pitch-a": 2, "damp": 2.5}},
+      {"group": "mod-high", "knob": "mod", "steps": 17, "with": {"pitch-a": 3.1, "pitch-b": 3.4, "damp": 2.5}},
+      {"group": "home", "times": 2},
+      {"group": "random", "random": 120, "seed": 16},
+      {"group": "home", "times": 2}
+    ]},
+    {"stage": "vo", "say": "VO, master middle", "algorithm": "VO", "master": "middle", "hold_at": {"damp": 5}, "first": "flick Algorithm to VO, the top", "plan": [
+      {"group": "home", "times": 2},
+      {"group": "a", "knob": "pitch-a", "steps": 25, "with": {"pitch-b": 1, "mod": 1}},
+      {"group": "b", "knob": "pitch-b", "steps": 25, "with": {"pitch-a": 1, "mod": 4, "damp": 5}},
+      {"group": "a-damp", "knob": "pitch-a", "steps": 13, "with": {"pitch-b": 2, "damp": 2.5}},
+      {"group": "b-damp", "knob": "pitch-b", "steps": 13, "with": {"pitch-a": 2, "damp": 2.5}},
+      {"group": "mod-high", "knob": "mod", "steps": 17, "with": {"pitch-a": 3.1, "pitch-b": 3.4, "damp": 2.5}},
+      {"group": "burst", "knob": "damp", "steps": 17, "with": {"pitch-a": 4.6}},
+      {"group": "burst-mod", "knob": "damp", "steps": 9, "with": {"pitch-a": 3, "mod": 1.2}},
+      {"group": "home", "times": 2},
+      {"group": "random", "random": 120, "seed": 17},
+      {"group": "home", "times": 2}
+    ]}
+  ],
+  "plan": []
+}
