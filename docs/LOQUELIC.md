@@ -97,3 +97,25 @@ That builds the oscillator, plays every recorded setting through it and prints t
 ## Who did what
 
 Gareth had the idea, owns the rack, patched and tuned it, flicked the switches, decided what to build on, and judged the sound. Claude in the browser wrote the tool, read the recordings and wrote the oscillator. Claude Code on his Mac ran the captures, and found and fixed a fault in the tool on the way.
+
+## The second session: every pitch
+The first session only ever heard two pitches, and was recorded at 44.1 kHz without anybody noticing. So there was a second: `modules/loquelic-pitch.json`, seven runs, one for each switch position, 731 recordings at a true 96 kHz. `./next.sh` did one at a time, and checked the switches by ear before it would start.
+
+What it found, and the first session couldn't have:
+- **The steps were guessed right.** Each oscillator moves a power of two times in a cycle. The tones above hearing give the count away.
+- **It can't move twice within about 3.1 millionths of a second.** The second move waits. That one number took the tones above hearing in PM from 5.5 dB out to 1.
+- **B stops going up**, at 1527 Hz in VO and 3055 in SS. Both are 100 MHz divided by 1023 and then by a power of two.
+- **With Damp up, VO's bursts remember the last one.** They settle into patterns of two, three or five, so there are notes at a half, a third or a fifth of B.
+- **SS's third oscillator sometimes stops for about 21 seconds**, then goes on. That is half the time a 32-bit counter at 100 MHz takes to go round. It looks like a slip in the module. Ours doesn't copy it.
+- **In VO it goes silent** with B at its limit and Damp near 0. Ours doesn't copy that either.
+
+How far out our own C++ is, in tone, on settings it was never fitted to. Each take may tune itself by a few cents, as the false notes move a long way with the smallest change of pitch:
+
+| | Middle one, dB | 9 in 10 are under, dB |
+|---|---|---|
+| PM | 0.5 | 1.7 |
+| PM, master A and B | 1.5 and 1.2 | 5.2 and 6.0 |
+| VO | 1.1 | 5.5 |
+| SS | 5.0 | 9.1 |
+
+SS looks worse than it is, as that counts the takes where the module's third oscillator had stopped. Allowing for those, and for how far off it runs from one take to the next, it was 2.4. What is left is nearly all with B above 1600 Hz.
