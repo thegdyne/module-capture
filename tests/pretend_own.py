@@ -41,6 +41,9 @@ SOUND = textwrap.dedent('''
             a, b = (1 - damp / 5) * a, damp / 5 * b
             y = np.clip(a + b + a * b, -1, 1)
             y = 1.5 * y - 0.5 * y ** 3                                # rounded off, so there is some 3A from the start
+        switch = Path(has("SWITCHES")).read_text() if has("SWITCHES") else "pm"
+        if switch != "pm":                                            # not like the real ones. Only different from each other
+            y = y * {"ss": np.cos(phase[1]), "vo": np.exp(-(phase[1] / 2 / np.pi) % 1 * 3), "vo-master-a": np.exp(-(phase[0] / 2 / np.pi) % 1 * 3), "vo-master-b": np.cos(phase[0] + phase[1])}[switch]
         y = 2 / np.pi * np.arcsin(np.sin(np.pi / 2 * y * (1 + fold)))
         return (0.3 * y * (0 if has("SILENCE") else 1) + 1e-5 * rng.standard_normal(n)).astype(np.float32)
     class InputStream:                                               # all the time, for tuning. The pitches are wherever the hand has put them
@@ -74,7 +77,7 @@ SOUND = textwrap.dedent('''
 
 def main():
     folder = Path(tempfile.mkdtemp())
-    for name in ("capture.py", "own_sound.py", "tune.py"):
+    for name in ("capture.py", "own_sound.py", "tune.py", "sitting.py"):
         shutil.copy(REPO / name, folder)
     (folder / "modules").mkdir()
     (folder / "sounddevice.py").write_text(SOUND)
@@ -84,7 +87,7 @@ def main():
         o.update(zero=0, gain=1)
     (folder / "rig.json").write_text(json.dumps(rig))
     m = json.loads((REPO / "modules/loquelic-iteritas.json").read_text())
-    m["wait"] = 0.05
+    m.update(wait=0.05, takes_hold_ms=130)
     m["plan"] = [{"group": "home"}, {"group": "fold", "knob": "fold", "steps": 3}, {"group": "both", "knobs": ["morph", "mod"], "steps": 2}, {"group": "random", "random": 4, "seed": 1}, {"group": "home"}]
     write = lambda: (folder / "modules/own.json").write_text(json.dumps(m))
     write()
@@ -186,6 +189,45 @@ def main():
     run("own_sound.py", "first", "own", good=None, PRETEND_DRIFTS="1")   # a cable check may well fail when the pitch jumps about. It must still finish and save
     late = result("own-first.json")["with_pulse"]["alike_percent_worst_and_middle"]
     assert late["2 to 2.9 s"][0] < 90, late
+
+    def sit(*start, flicks):
+        """The whole sitting, with somebody who flicks a switch a while after being told to, and does nothing else."""
+        print("\n$ own_sound.py all own %s" % " ".join(start), flush=True)
+        switches = folder / "switches"
+        switches.write_text(start[0] if start else "pm")
+        p = subprocess.Popen([sys.executable, "own_sound.py", "all", "own", *start, *port], cwd=folder, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                             env={**os.environ, "PRETEND_VOLTS": str(volts), "PRETEND_SWITCHES": str(switches), "NO_WINDOW": "1", "PYTHONUNBUFFERED": "1"})
+        url, told, began, todo = p.stdout.readline().split()[-1], [], time.time(), list(flicks)
+        while p.poll() is None and time.time() - began < 240:
+            try:
+                now = json.loads(urllib.request.urlopen(url + "state").read())
+            except OSError:
+                break
+            if now["do"] == "flick" and (not told or told[-1] != now["knob"] + " " + now["to"]):
+                told.append(now["knob"] + " " + now["to"])
+                time.sleep(1.5)
+                assert json.loads(urllib.request.urlopen(url + "state").read())["do"] == "flick", "it went on before the switch was flicked"
+                part = switches.with_suffix(".new")
+                part.write_text(todo.pop(0))
+                part.replace(switches)
+            time.sleep(0.1)
+        said = p.stdout.read()
+        print(said, "  told to:", told, flush=True)
+        assert p.wait() == 0 and not todo and "All done" in said
+    few = lambda seed: [{"group": "home", "times": 2}, {"group": "fold", "knob": "fold", "steps": 3}, {"group": "random", "random": 4, "seed": seed}, {"group": "home"}]
+    for n, stage in enumerate(m["stages"]):
+        stage["plan"] = few(n)
+    write()
+    names = ["pm", "ss", "vo", "vo-master-a", "vo-master-b"]
+    sit(flicks=names[1:])
+    import soundfile as sf
+    for stage in names:
+        got = result("own-%s.json" % stage)
+        y, rate = sf.read(folder / "recordings/own" / (stage + ".flac"))
+        assert rate == 96000 and len(got["takes"]) == 10 and len(y) == 10 * got["each_is_samples"]
+        assert sum(t.get("held_back", False) for t in got["takes"]) == 2 and min(got["homes_alike_percent"]) > 99.9
+        assert len(got["gestures"]) == (0 if "master" in stage else 2) and all(len(g["sent"]) > 100 for g in got["gestures"])
+    sit("vo-master-a", flicks=["vo-master-b"])   # carrying on from part way
 
     run("own_sound.py", "run", "own")
     takes = result("own.json")["takes"]

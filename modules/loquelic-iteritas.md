@@ -23,5 +23,11 @@ Noise Engineering print the core code of all three algorithms in the manual, "fo
 
 **Still prove it.** The code in the manual may not be what is in this module. If the recordings disagree, the recordings win.
 
-## Known so far
-Nothing measured yet.
+## Known so far, from the first run, 29 Dec 2026
+A 111.19 Hz, B 177.72. Loudest take about -6 dB, nothing clipped, hiss far down.
+- **The pulse works.** Takes are 99.99% alike for the first third of a second, and 99.5% after two. So waves can be compared directly. It takes hold 388.9 ms after it's sent, at 96 kHz. The rig's 258 ms was measured at 48.
+- **At home it is one note, A, and it isn't a pure sine:** it is flattened evenly, top and bottom, as the rounding-off in the manual's code would do. Damp hands over from A to B, with A+B and A-B in between, as the manual says.
+- **Modulate does nothing at 5 V.** The wave is the same as home to 99.9998%, at the same level. At 3.75 V it's wild. So the amount snaps back to nothing somewhere between. The main run has 25 steps there, to find where. The cable isn't the cause: 1.25 to 3.75 V all work through it.
+- **Every knob has settled within about 0.6 s.** The slower figures in the results (Fold 1.0 s, Modulate 1.9) are the last of a small wobble, a few percent in Modulate, and not the knob still moving.
+- Morph: a saw at 5 V, with even notes from about half way.
+- Everything rides on a slow tilt. The output blocks steady voltages, and so may the M6. That has to be in the model or taken off the recordings.

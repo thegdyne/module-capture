@@ -27,20 +27,54 @@
     {"knob": "mod", "kind": "mod", "a": {}, "b": {}},
     {"knob": "damp", "kind": "damp", "a": {}, "b": {}}
   ],
-  "plan": [
-    {"group": "home", "times": 2},
-    {"group": "morph", "knob": "morph", "steps": 17},
-    {"group": "fold", "knob": "fold", "steps": 17},
-    {"group": "mod", "knob": "mod", "steps": 17},
-    {"group": "damp", "knob": "damp", "steps": 17},
-    {"group": "home", "times": 2},
-    {"group": "morph-fold", "knobs": ["morph", "fold"], "steps": 5},
-    {"group": "morph-mod", "knobs": ["morph", "mod"], "steps": 5},
-    {"group": "morph-damp", "knobs": ["morph", "damp"], "steps": 5},
-    {"group": "fold-mod", "knobs": ["fold", "mod"], "steps": 5},
-    {"group": "fold-damp", "knobs": ["fold", "damp"], "steps": 5},
-    {"group": "mod-damp", "knobs": ["mod", "damp"], "steps": 5},
-    {"group": "random", "random": 120, "seed": 1},
-    {"group": "home", "times": 2}
-  ]
+  "wait": 0.6,
+  "takes_hold_ms": 388.9,
+  "stages": [
+    {"stage": "pm", "say": "PM", "gestures": 2, "plan": [
+      {"group": "home", "times": 2},
+      {"group": "morph", "knob": "morph", "steps": 17},
+      {"group": "fold", "knob": "fold", "steps": 17},
+      {"group": "mod", "knob": "mod", "steps": 17},
+      {"group": "damp", "knob": "damp", "steps": 17},
+      {"group": "mod-top", "knob": "mod", "between": [3.8, 5], "steps": 25},
+      {"group": "home", "times": 2},
+      {"group": "random", "random": 120, "seed": 1},
+      {"group": "home", "times": 2}
+    ]},
+    {"stage": "ss", "say": "SS", "flick": "Algorithm", "to": "SS, the middle", "gestures": 2, "plan": [
+      {"group": "home", "times": 2},
+      {"group": "morph", "knob": "morph", "steps": 17},
+      {"group": "fold", "knob": "fold", "steps": 17},
+      {"group": "mod", "knob": "mod", "steps": 17},
+      {"group": "damp", "knob": "damp", "steps": 17},
+      {"group": "mod-top", "knob": "mod", "between": [3.8, 5], "steps": 25},
+      {"group": "home", "times": 2},
+      {"group": "random", "random": 120, "seed": 2},
+      {"group": "home", "times": 2}
+    ]},
+    {"stage": "vo", "say": "VO", "flick": "Algorithm", "to": "VO, the top", "gestures": 2, "plan": [
+      {"group": "home", "times": 2},
+      {"group": "morph", "knob": "morph", "steps": 17},
+      {"group": "fold", "knob": "fold", "steps": 17},
+      {"group": "mod", "knob": "mod", "steps": 17},
+      {"group": "damp", "knob": "damp", "steps": 17},
+      {"group": "mod-top", "knob": "mod", "between": [3.8, 5], "steps": 25},
+      {"group": "home", "times": 2},
+      {"group": "random", "random": 120, "seed": 3},
+      {"group": "home", "times": 2}
+    ]},
+    {"stage": "vo-master-a", "say": "VO, master A", "flick": "master", "to": "A, the top", "plan": [
+      {"group": "home", "times": 2},
+      {"group": "both", "with": {"damp": 2.5}},
+      {"group": "random", "random": 40, "seed": 4},
+      {"group": "home", "times": 2}
+    ]},
+    {"stage": "vo-master-b", "say": "VO, master B", "flick": "master", "to": "B, the bottom", "plan": [
+      {"group": "home", "times": 2},
+      {"group": "both", "with": {"damp": 2.5}},
+      {"group": "random", "random": 40, "seed": 5},
+      {"group": "home", "times": 2}
+    ]}
+  ],
+  "plan": []
 }

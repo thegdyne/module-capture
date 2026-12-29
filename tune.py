@@ -185,6 +185,9 @@ body.ok #do{color:var(--ok)}
 .bar i{position:absolute;left:46%;width:8%;top:0;bottom:0;background:#2c6b4b;border-radius:6px}
 .bar b{position:absolute;top:-8px;width:12px;height:46px;margin-left:-6px;border-radius:6px;background:var(--ink);left:50%;transition:left .18s linear}
 .hint{color:var(--dim);height:64px}
+.bar u{position:absolute;left:0;top:0;bottom:0;border-radius:15px;background:var(--dim);width:0}
+body.sit svg{display:none}body.sit main{width:min(760px,86vw)}body.sit .bar i,body.sit .bar b{display:none}body.sit #do{color:var(--dim)}
+body.flick{background:#4a3208}body.flick #do{color:var(--go)}body.flick .hint{color:var(--ink)}
 </style>
 <svg viewBox="0 0 330 420" aria-hidden="true"><rect width="330" height="420" rx="10" fill="var(--panel)"/>
 <text x="165" y="34" text-anchor="middle" font-size="18" font-weight="600" fill="#222">Pitch</text>
@@ -192,11 +195,11 @@ body.ok #do{color:var(--ok)}
 <g class="k" id="b-coarse" transform="translate(240 112)"><circle class="ring" r="58"/><circle r="46"/><line y1="-20" y2="-40"/><text y="82">B Coarse</text></g>
 <g class="k" id="a-fine" transform="translate(90 296)"><circle class="ring" r="52"/><circle r="40"/><line y1="-16" y2="-34"/><text y="76">A Fine</text></g>
 <g class="k" id="b-fine" transform="translate(240 296)"><circle class="ring" r="52"/><circle r="40"/><line y1="-16" y2="-34"/><text y="76">B Fine</text></g></svg>
-<main><div class="step" id="step"></div><h1 id="knob">Listening</h1><div id="do"></div><div class="bar"><i></i><b id="at"></b></div><div class="hint" id="hint"></div></main>
+<main><div class="step" id="step"></div><h1 id="knob">Listening</h1><div id="do"></div><div class="bar"><i></i><u id="full"></u><b id="at"></b></div><div class="hint" id="hint"></div></main>
 <script>
 const $=i=>document.getElementById(i),put=(i,t)=>{if($(i).textContent!==t)$(i).textContent=t}
 const NAME={"a-coarse":"Pitch A Coarse","a-fine":"Pitch A Fine","b-coarse":"Pitch B Coarse","b-fine":"Pitch B Fine"}
-const DO={left:"\\u21BA  Turn left",right:"Turn right  \\u21BB",stop:"\\u2713  Stop there",either:"Turn it a bit",wait:"One moment",done:"\\u2713  All done"}
+const DO={left:"\\u21BA  Turn left",right:"Turn right  \\u21BB",stop:"\\u2713  Stop there",either:"Turn it a bit",flick:"Flick the switch",working:"Hands off",wait:"One moment",done:"\\u2713  All done"}
 let over=false,missed=0
 async function look(){
   if(over)return
@@ -204,11 +207,15 @@ async function look(){
   document.querySelectorAll(".k").forEach(k=>k.classList.toggle("on",k.id===s.knob))
   document.body.classList.toggle("ok",s.do==="stop"||s.do==="done")
   put("do",DO[s.do]);put("step",s.do==="done"||!s.step?"":"Knob "+s.step+" of 4")
-  put("knob",s.do==="done"?"Leave the pitch knobs alone now":NAME[s.knob]||"Listening")
+  put("knob",s.do==="done"?(s.say?"That\u2019s everything":"Leave the pitch knobs alone now"):s.do==="flick"?s.knob+" to "+s.to:NAME[s.knob]||s.knob||"Listening")
+  document.body.classList.toggle("sit",/flick|working/.test(s.do)||!!s.say)
+  document.body.classList.toggle("flick",s.do==="flick")
+  document.title=s.do==="flick"?"\u25CF Flick "+s.knob:s.do==="working"&&s.part!=null?s.part+"%":s.do==="done"?"Done":"Tuning"
+  $("full").style.width=(s.do==="working"?s.part||0:0)+"%"
   const x=Math.abs(s.off)/(s.limit||100)   // up to 1 is in the green, and good
   $("at").style.left=50+Math.sign(s.off)*(x<=1?3.2*x:5+43*(1-1/(1+(x-1)/8)))+"%"
   $("at").style.visibility=/left|right|stop|done/.test(s.do)?"visible":"hidden"
-  put("hint",s.do==="done"?"Go back to Claude Code and tell it: tuning is done.":s.do==="wait"?"Hands off the knobs for a few seconds.":s.do==="either"?"Either way, slowly. This is how it finds out which note is A.":s.do==="stop"?"Good. Hands off for a second.":/fine/.test(s.knob)?"A little at a time. If the knob runs out, use Coarse.":"Slowly. Get the white mark into the green.")
+  put("hint",s.do==="done"?(s.say||"Go back to Claude Code and tell it: tuning is done."):s.do==="flick"?"It carries on by itself when it hears the change.":s.do==="working"?(s.minutes?"About "+s.minutes+" min left of this one, "+s.all_minutes+" of everything.":"Nothing to do for now."):s.do==="wait"?"Hands off the knobs for a few seconds.":s.do==="either"?"Either way, slowly. This is how it finds out which note is A.":s.do==="stop"?"Good. Hands off for a second.":/fine/.test(s.knob)?"A little at a time. If the knob runs out, use Coarse.":"Slowly. Get the white mark into the green.")
   if(s.do==="done")over=true
 }
 setInterval(look,150);look()

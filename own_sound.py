@@ -4,6 +4,7 @@
     own_sound.py tune  <module>             opens a window that says which pitch knob to turn, which way, and when to stop
     own_sound.py first <module>             the cables, does the pulse make it repeat, how slow is each knob, what do the cables add
     own_sound.py check <module>             only the cables
+    own_sound.py all   <module> [stage]     everything, in one sitting. A window says when to flick a switch
     own_sound.py run   <module> [group...]  the cables, then everything in the plan
 
 A module is modules/<module>.json, with "makes_sound" in it. Recordings go in takes/, at 96 kHz, and the numbers in results/.
@@ -389,7 +390,7 @@ def run(r, name, only):
 
 
 def main(args):
-    if len(args) < 2 or args[0] not in ("patch", "tune", "first", "check", "run"):
+    if len(args) < 2 or args[0] not in ("patch", "tune", "first", "check", "run", "all"):
         sys.exit(__doc__)
     port = None
     if "--port" in args:
@@ -401,15 +402,20 @@ def main(args):
     if not m.get("makes_sound"):
         c.stop("this one needs a sound played into it, so use capture.py")
     wrong = set(only) - {p["group"] for p in m["plan"]}
-    if wrong:
+    if wrong and what != "all":
         c.stop("no group called " + ", ".join(sorted(wrong)))
     if what == "patch":
         return c.show(m, rig)
+    if "takes_hold_ms" in m:   # measured by first. The rig's own figure was for 48 kHz
+        rig["round_trip_ms"] = m["takes_hold_ms"]
     r = Own(m, rig, port)
     try:
         if what == "tune":
             import tune
             tune.tune(r)
+        elif what == "all":
+            import sitting
+            sitting.everything(r, name, *only[:1])
         elif what == "first":
             first(r, name)
         elif what == "check":

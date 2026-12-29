@@ -38,15 +38,13 @@ You run the captures here. A second Claude, in the browser, writes the module fi
 - The first run was miswired and the old check passed it, because a howling reverb is never the same twice. That's why each check now looks for one particular change.
 
 ## Now: Loquelic Iteritas, on the branch `loquelic`
-It makes its own sound, so it's `own_sound.py`, not `capture.py`. Read `modules/loquelic-iteritas.md` first. **This is only the short first run, about 6 minutes.** The main run waits for what it finds.
-1. `.venv/bin/python tests/pretend_own.py`, about 3 minutes. Stop if it doesn't pass.
-2. `.venv/bin/python own_sound.py patch loquelic-iteritas`. Give Gareth the list. **Power amp off:** it never goes quiet.
-3. `tune` needs his hands and his own Terminal. Give him the whole line, with the folder in it: `.venv/bin/python own_sound.py tune loquelic-iteritas`. It opens a window that says which knob, which way, and when to stop. Wait until he says tuning is done.
-4. `caffeinate -i .venv/bin/python own_sound.py first loquelic-iteritas`, in the background.
-5. Look at some of the recordings. Is any wave flat on top? Say how loud it is.
-6. Copy `takes/loquelic-iteritas-first/` to `recordings/loquelic-iteritas-first/`. Commit that and `results/loquelic-iteritas-first.json` to this branch, and push. **Do this even if a check says NOT AS EXPECTED:** that is a finding, and the browser needs to see it. Change no check.
-7. For Gareth to hear, put five in `~/Downloads/Loquelic/`, named so he knows what each is: home, then Morph, Fold, Modulate and Damp each at 5 V (`check-<knob>-5.00.flac`). Turn each up so its loudest moment is -6 dB.
-8. Tell him what it found, in a few sentences: did the pulse make it repeat, how long do the knobs take, did each cable do its own job.
+The first run is done (`modules/loquelic-iteritas.md`). **This is the main one, all in one sitting, about 30 minutes.** Gareth only flicks switches. No cables, and nobody touches the pitch knobs.
+1. He runs it himself, in his own Terminal, as he has to be there for four flicks: `caffeinate -i .venv/bin/python own_sound.py all loquelic-iteritas`. A window says when, and carries on when it hears the change.
+2. If it stops part way, `own_sound.py all loquelic-iteritas <stage>` carries on from that stage: `pm`, `ss`, `vo`, `vo-master-a` or `vo-master-b`. The switches have to be where that stage wants them.
+3. When he says it's done, look at the numbers: clipped takes, and how alike the home takes are. Listen to a few.
+4. Commit `results/loquelic-iteritas-*.json` and `recordings/loquelic-iteritas/`, and push. The whole takes stay in `takes/`.
+5. For Gareth to hear, in `~/Downloads/Loquelic/`: `pm-moving-1`, `ss-moving-1` and `vo-moving-1`, all four controls moving together in each algorithm. Turn each up to peak at -6 dB.
+6. Tell him in a few sentences. **Leave the patch and the pitch knobs alone** until the browser has read it.
 
 ## Done
 - **Desmodus Versio:** `modules/desmodus-versio.md`. It became `Wash.h`.
