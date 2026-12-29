@@ -6,7 +6,7 @@ A computer turns the module's knobs with known voltages, plays a known sound thr
 
 ## What you'll need
 
-- **A module** where every knob that matters has a CV input. Delays and reverbs work now. Other kinds need new measurements adding.
+- **A module** where every knob that matters has a CV input. Delays and reverbs work now, and so does an oscillator with a sync input. Other kinds need new measurements adding.
 - **Something to send the voltages:** a Music Thing Modular Workshop Computer, with the free Blackbird program on a card.
 - **An audio interface** with a line output and two line inputs. It doesn't have to be DC coupled, as the Workshop Computer does the voltages.
 - **An output module** to bring the level down. We used a Boredbrain Xport. Eurorack is much louder than line level.
@@ -36,11 +36,12 @@ claude
 
 ## What one looks like finished
 
-We did it with a Desmodus Versio, a reverb by Noise Engineering, in a day. **[Here's the whole story](docs/DESMODUS.md)**: what we found, how near our version got, and what we got wrong. That's the only module it has been tried on, with one Mac and one interface.
+We did it with a Desmodus Versio, a reverb by Noise Engineering, in a day. **[Here's the whole story](docs/DESMODUS.md)**: what we found, how near our version got, and what we got wrong. Then an oscillator, a Loquelic Iteritas, in a morning: **[that story](docs/LOQUELIC.md)**. It has only been tried with one Mac and one interface.
 
 | Where | What |
 |---|---|
 | `capture.py`, `rig.py`, `rig.json` | The tool, and the rig it's on |
+| `own_sound.py` | The same for a module that makes its own sound |
 | `modules/` | One file for each module. Copy `starter.json` for yours |
 | `results/`, `blind/`, `fsu/` | What came back from the Desmodus, as numbers and recordings |
 | `model/` | From those to our own reverb, and how near it is |

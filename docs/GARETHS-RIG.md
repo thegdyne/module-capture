@@ -37,15 +37,10 @@ You run the captures here. A second Claude, in the browser, writes the module fi
 - From playing a sound to recording it takes 258.17 ms, measured with a cable from M6 output 3 to input 5. Until then it was taken as 261.6 ms, worked out from the Desmodus's own echoes, so `first_echo_ms` in results saved before this is 3.4 ms short. The blind test recordings and `model/score.py` still use 261.6, which matches each other.
 - The first run was miswired and the old check passed it, because a howling reverb is never the same twice. That's why each check now looks for one particular change.
 
-## Now: Loquelic Iteritas, on the branch `loquelic`
-The first run is done (`modules/loquelic-iteritas.md`). **This is the main one, all in one sitting, about 30 minutes.** Gareth only flicks switches. No cables, and nobody touches the pitch knobs.
-1. He runs it himself, in his own Terminal, as he has to be there for four flicks: `caffeinate -i .venv/bin/python own_sound.py all loquelic-iteritas`. A window says when, and carries on when it hears the change.
-2. If it stops part way, `own_sound.py all loquelic-iteritas <stage>` carries on from that stage: `pm`, `ss`, `vo`, `vo-master-a` or `vo-master-b`. The switches have to be where that stage wants them.
-3. When he says it's done, look at the numbers: clipped takes, and how alike the home takes are. Listen to a few.
-4. Commit `results/loquelic-iteritas-*.json` and `recordings/loquelic-iteritas/`, and push. The whole takes stay in `takes/`.
-5. For Gareth to hear, in `~/Downloads/Loquelic/`: `pm-moving-1`, `ss-moving-1` and `vo-moving-1`, all four controls moving together in each algorithm. Turn each up to peak at -6 dB.
-6. Tell him in a few sentences. **Leave the patch and the pitch knobs alone** until the browser has read it.
+## Now
+Nothing waiting. The Loquelic is still patched and tuned: leave it until Gareth says.
 
 ## Done
+- **Loquelic Iteritas:** `modules/loquelic-iteritas.md`. It became `ComplexOscillator.h`. Its recordings are on the branch `loquelic`.
 - **Desmodus Versio:** `modules/desmodus-versio.md`. It became `Wash.h`.
 - **The Big Room:** `modules/big-room.md`. It became `SpringTank.h`. Its raw recordings are on the branch `spring`, in `recordings/`.
