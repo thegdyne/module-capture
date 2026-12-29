@@ -91,10 +91,16 @@ def takes_hold(takes):
 
 class Run:
     def __init__(self, r, name, stage):
-        self.r, self.name, self.stage = r, name, stage
+        self.r, self.name, self.stage, self.heard = r, name, stage, []
         self.state = {"do": "wait", "knob": "Checking", "off": 0, "step": 0, "hint": "Stay here for a minute. It will say when you can go."}
 
     def wrong(self, why):
+        if self.heard:             # what it went by, so that somebody can look
+            folder = c.HERE / "recordings" / (self.name + "-stopped")
+            folder.mkdir(parents=True, exist_ok=True)
+            file = folder / (self.stage["stage"] + datetime.now().strftime("-%H%M%S"))
+            sf.write(file.with_suffix(".flac"), np.concatenate([y for _, y in self.heard]), o.RATE, subtype="PCM_16")
+            file.with_suffix(".json").write_text(json.dumps({"why": why, "heard": [{"volts": v, "samples": len(y)} for v, y in self.heard]}) + "\n")
         self.state.update(do="wrong", knob=why)
         for _ in range(30):
             if self.state.get("seen"):
@@ -104,7 +110,11 @@ class Run:
 
     def check(self):
         m, s = self.r.m, self.stage
-        hear = lambda v, seconds=1.6: self.r.record_after(v, seconds)
+
+        def hear(v, seconds=1.6):
+            y = self.r.record_after(v, seconds)
+            self.heard.append((v, y))
+            return y
         y = hear({})
         if c.db(np.sqrt(np.mean(y ** 2))) < -60:
             self.wrong("No sound is coming back. Check the cable from Out")
@@ -125,10 +135,19 @@ class Run:
         else:
             p = json.loads(pitches.read_text())
             a, b = p["a"], p["b"]
-        who = master(hear({"mod": 1}), a, b)
-        which = algorithm(y, end, a, b, who)
+            note = (o.notes(y, 20, 9000, 1) or [1.0])[0]
+            if shares(y, note) > 0.95 and louder(y, note, 2) < -30 and 15 < abs(o.cents(note, a)) < 1100:
+                self.wrong("Pitch A has moved, from %.1f Hz to %.1f. Was a pitch knob knocked" % (a, note))
         place = lambda who: "in the middle" if who == "middle" else "at " + who
-        print("  Algorithm sounds like %s, master %s" % (which, place(who)), flush=True)
+        for again in (True, False):
+            who = master(hear({"mod": 1}), a, b)
+            which = algorithm(y, end, a, b, who)
+            print("  Algorithm sounds like %s, master %s" % (which, place(who)), flush=True)
+            if (which, who) == (s["algorithm"], s["master"]) or not again:
+                break
+            print("  That isn't what this run needs, so listening once more", flush=True)
+            time.sleep(1)
+            y, end = hear({}), hear({"damp": 5})
         if who != s["master"]:
             self.wrong("master sounds like it's %s. It has to be %s" % (place(who), place(s["master"])))
         if which != s["algorithm"]:

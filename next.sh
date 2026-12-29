@@ -4,8 +4,10 @@ set -euo pipefail
 cd "$(dirname "$0")"
 module=loquelic-pitch
 git pull -q --ff-only || echo "Couldn't get the newest version. Carrying on with this one."
-awake=(); command -v caffeinate >/dev/null && awake=(caffeinate -i)
-${awake[@]+"${awake[@]}"} .venv/bin/python own_sound.py leave "$module" "$@"
+stopped=0; awake=(); command -v caffeinate >/dev/null && awake=(caffeinate -i)
+${awake[@]+"${awake[@]}"} .venv/bin/python own_sound.py leave "$module" "$@" || stopped=$?
 git add "results/$module"* "recordings/$module"
+[ -d "recordings/$module-stopped" ] && git add "recordings/$module-stopped"
 git diff --cached --quiet || git commit -qm "$module: another run"
 git push -q && echo "Pushed." || echo "It's saved, but couldn't be pushed. The next run will push it too."
+exit $stopped
