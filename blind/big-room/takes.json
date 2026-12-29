@@ -1,0 +1,45 @@
+{
+ "note": "each recording starts when dry.flac starts playing; the round trip of 258.2 ms is not taken off. The sides are the module's OUT WET, by way of the Boredbrain passive attenuator",
+ "takes": {
+  "A-spring.flac": {
+   "volts": {
+    "feedback": 0
+   },
+   "switch": "spring",
+   "top_db": -24.3,
+   "clipped": false,
+   "started_quiet": true,
+   "level": -24
+  },
+  "B-spring.flac": {
+   "volts": {
+    "feedback": 0
+   },
+   "switch": "spring",
+   "top_db": -15.5,
+   "clipped": false,
+   "started_quiet": true,
+   "level": -15
+  },
+  "C-spring.flac": {
+   "volts": {
+    "feedback": 0
+   },
+   "switch": "spring",
+   "top_db": -10.7,
+   "clipped": false,
+   "started_quiet": true,
+   "level": -6
+  },
+  "D-spring.flac": {
+   "volts": {
+    "feedback": 1.45
+   },
+   "switch": "spring",
+   "top_db": -23.5,
+   "clipped": false,
+   "started_quiet": true,
+   "level": -24
+  }
+ }
+}

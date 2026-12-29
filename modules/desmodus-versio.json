@@ -18,6 +18,12 @@
   },
   "home": {"size": 2.5, "regen": 1.25, "dense": 0, "tone": 2.5},
   "quiet": {"size": 0, "regen": 0},
+  "blind": {"last": "regen", "wait": 12, "takes": {
+    "A": {"volts": {"size": 2.5, "dense": 0, "regen": 1.5, "tone": 2.5}},
+    "B": {"volts": {"size": 1.25, "dense": 5, "regen": 1.9, "tone": 2.5}},
+    "C": {"volts": {"size": 3.4, "dense": 1.5, "regen": 2.2, "tone": 2.5}},
+    "D": {"volts": {"size": 2.5, "dense": 0, "regen": 4.0, "tone": 2.5}}
+  }},
   "checks": [
     {"knob": "size", "kind": "moves", "least": 30, "sound": "click", "a": {"regen": 0, "size": 1}, "b": {"regen": 0}},
     {"knob": "regen", "kind": "longer", "least": 15, "sound": "click", "a": {"regen": 0}, "b": {"regen": 2.2}},

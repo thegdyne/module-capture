@@ -25,6 +25,7 @@ You run the captures here. A second Claude, in the browser, writes the module fi
 - Voltages stay inside the module's `volts`. Don't widen it without Gareth's word. It can be somebody else's module.
 - Code changes go on a new branch, one thing at a time. Module files, results and notes can go on `main`. Every commit is pushed.
 - Never delete a recording. `capture.py` moves the old folder aside.
+- **Raw recordings never go on `main`** (Gareth, 29 Dec 2026). When the browser needs to read some, they go in `recordings/` on the module's own branch. Merge that branch without the folder, in one commit, and keep the branch. Results and the short sounds for a blind test do go on `main`.
 - A question from Gareth isn't a yes. Answer it and change nothing.
 - Short, plain words, no em dashes. Files for him go in Downloads. Command blocks for him have no comments in them.
 - Our own code from what we measure. Don't take the maker's firmware or plugin apart. Don't flash his Desmodus: it is what we're measuring.
@@ -36,5 +37,6 @@ You run the captures here. A second Claude, in the browser, writes the module fi
 - From playing a sound to recording it takes 258.17 ms, measured with a cable from M6 output 3 to input 5. Until then it was taken as 261.6 ms, worked out from the Desmodus's own echoes, so `first_echo_ms` in results saved before this is 3.4 ms short. The blind test recordings and `model/score.py` still use 261.6, which matches each other.
 - The first run was miswired and the old check passed it, because a howling reverb is never the same twice. That's why each check now looks for one particular change.
 
-## Now: Desmodus Versio
-Read `modules/desmodus-versio.md` for what is known and what is next.
+## Done
+- **Desmodus Versio:** `modules/desmodus-versio.md`. It became `Wash.h`.
+- **The Big Room:** `modules/big-room.md`. It became `SpringTank.h`. Its raw recordings are on the branch `spring`, in `recordings/`.
