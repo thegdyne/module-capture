@@ -38,7 +38,14 @@ You run the captures here. A second Claude, in the browser, writes the module fi
 - The first run was miswired and the old check passed it, because a howling reverb is never the same twice. That's why each check now looks for one particular change.
 
 ## Now
-Nothing is running. The Loquelic is finished: both sessions are recorded, modelled and in the library.
+**The Humpback**, a filter, on branch `humpback`. Raw recordings are pushed there and never go on `main`.
+1. `git switch humpback && git pull`, then `.venv/bin/python filters.py patch humpback`. Give Gareth that list, a step at a time. The power amp has to be off: it screams.
+2. `./next.sh` does the next of eight runs and pushes it. Each is about four minutes, plus knob turning. The window tells him what to do, and says when he can go.
+3. Before each one, tell him only the thing its first line says after "First:". For the first run, that's the whole patch.
+4. If it stops, it says why. Never loosen a check to get past one: tell the browser instead.
+5. After the first run, look at how the volts became pitch in `results/humpback-setup.json`, and at `clipped` and `left_out_hz` in the results, before going on.
+
+What it's for, and why it's done this way: `modules/humpback.md`.
 
 ## Done
 - **Loquelic Iteritas:** `modules/loquelic-iteritas.md`. It became `ComplexOscillator.h`. Its recordings are on the branch `loquelic`.

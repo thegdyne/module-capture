@@ -8,7 +8,7 @@ You are helping somebody measure a hardware module, and then write their own cod
 
 ## How to go about it
 1. **Find out what they have:** the module, the audio interface, whether they have a Workshop Computer and a multimeter, and which computer. Look up the module's manual yourself: what each control does, which have CV inputs, and **what voltage those take**.
-2. **Say honestly whether it's a good one to try.** Every control that matters needs a CV input. The measurements here suit delays and reverbs. A filter or a distortion needs new sounds and new numbers added to `capture.py` first. Something with two oscillators in it, that makes its own sound, uses `own_sound.py`. `docs/LOQUELIC.md` is how that went. It needs a sync input.
+2. **Say honestly whether it's a good one to try.** Every control that matters needs a CV input. The measurements here suit delays and reverbs. A filter uses `filters.py`, and needs an interface whose outputs pass steady voltages. A distortion needs new sounds and new numbers first. Something with two oscillators in it, that makes its own sound, uses `own_sound.py`. `docs/LOQUELIC.md` is how that went. It needs a sync input.
 3. **Set up the rig** with `rig.py`, one step at a time. `rig.json` holds somebody else's numbers until they've done it.
 4. **Write `modules/<module>.json`** from `modules/starter.json`. Show them the voltages and the knob positions before anything runs.
 5. **Run `patch`,** give them the list short and plain, and wait until they say it's done. Ask for a photo and check it jack by jack.
@@ -34,4 +34,4 @@ You are helping somebody measure a hardware module, and then write their own cod
 - Say what you measured and what you're guessing. When something fits, work out what you'd see if you were wrong, and look for that.
 - One step at a time, in plain words. They may never have done any of this.
 - Don't push or publish unless they ask. This repo isn't theirs to push to: they need their own copy.
-- After changing `capture.py` or `rig.py`, run `python tests/pretend.py`. After `capture.py` or `own_sound.py`, run `python tests/pretend_own.py`. Neither needs hardware.
+- After changing `capture.py` or `rig.py`, run `python tests/pretend.py`. After `capture.py` or `own_sound.py`, run `python tests/pretend_own.py`. After `filters.py`, run `python tests/pretend_filter.py`, which needs a C compiler. None of them needs hardware.

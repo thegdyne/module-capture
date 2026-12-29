@@ -1,0 +1,210 @@
+{
+ "name": "Humpback, the filter by God's Box",
+ "kind": "filter",
+ "volts": [0, 5],
+ "hold": "cutoff",
+ "move": {
+  "out": 4,
+  "to": "CV2"
+ },
+ "patch": {
+  "cutoff": {
+   "from": "cv1",
+   "to": "CV1"
+  }
+ },
+ "audio": {
+  "out": 3,
+  "to": "input",
+  "in": [5, 6],
+  "from": ["LP", "BP"],
+  "through": [
+   ["an attenuator, then Boredbrain Xport IN 1", "Boredbrain Xport OUT 1"],
+   ["an attenuator, then Boredbrain Xport IN 2", "Boredbrain Xport OUT 2"]
+  ]
+ },
+ "hands": {
+  "input, CV1, CV2": "fully right",
+  "cutoff": "about 9 o'clock. The window sets it",
+  "res": "half past two, like a clock",
+  "both attenuators": "about half way. The window sets them",
+  "the little screw above CV1": "leave it alone",
+  "Power amp": "off. It screams"
+ },
+ "lowest": [34, 48],
+ "home": {
+  "cutoff": 0
+ },
+ "quiet": {
+  "cutoff": 0
+ },
+ "checks": [],
+ "wait": 0.35,
+ "stages": [
+  {
+   "stage": "half-two",
+   "say": "res at half past two",
+   "first": "turn res to half past two, like a clock",
+   "to": "at half past two",
+   "sings": false,
+   "outputs": ["LP", "BP"],
+   "knob": "res"
+  },
+  {
+   "stage": "noon",
+   "say": "res at 12 o'clock",
+   "first": "turn res to 12 o'clock",
+   "to": "at 12 o'clock",
+   "sings": false,
+   "under": "half-two",
+   "outputs": ["LP", "BP"],
+   "knob": "res"
+  },
+  {
+   "stage": "left",
+   "say": "res fully left",
+   "first": "turn res fully left",
+   "to": "fully left",
+   "sings": false,
+   "under": "noon",
+   "outputs": ["LP", "BP"],
+   "knob": "res"
+  },
+  {
+   "stage": "nearly",
+   "say": "res just before it sings",
+   "first": "turn res to about half past three. The window helps from there",
+   "to": "just before it sings",
+   "sings": false,
+   "over": "half-two",
+   "guide": "Very slowly. It has to be close to singing, but not singing.",
+   "outputs": ["LP", "BP"],
+   "knob": "res"
+  },
+  {
+   "stage": "sings",
+   "say": "res where it just sings",
+   "first": "leave res where it is. The window says when to turn it",
+   "to": "just past where it starts to sing",
+   "sings": true,
+   "guide": "Very slowly to the right, until it says stop.",
+   "outputs": ["LP", "BP"],
+   "knob": "res"
+  },
+  {
+   "stage": "right",
+   "say": "res fully right",
+   "first": "turn res fully right",
+   "to": "fully right",
+   "sings": true,
+   "outputs": ["LP", "BP"],
+   "knob": "res"
+  },
+  {
+   "stage": "hp-half-two",
+   "say": "HP and N, res at half past two",
+   "first": "move the LP cable to HP and the BP cable to N, and turn res to half past two",
+   "to": "at half past two",
+   "sings": false,
+   "outputs": ["HP", "N"],
+   "knob": "res"
+  },
+  {
+   "stage": "hp-right",
+   "say": "HP and N, res fully right",
+   "first": "turn res fully right",
+   "to": "fully right",
+   "sings": true,
+   "outputs": ["HP", "N"],
+   "knob": "res"
+  }
+ ],
+ "plan": [
+  {
+   "group": "nothing",
+   "sound": "nothing",
+   "cutoff": [40, 70, 120, 200, 350, 600, 1000, 1700, 3000, 5000, 8500, 14000],
+   "seconds": 0.8
+  },
+  {
+   "group": "sweep",
+   "sound": "sweep",
+   "cutoff": [40, 70, 120, 200, 350, 600, 1000, 1700, 3000, 5000, 8500, 14000],
+   "level": [-30],
+   "only": false
+  },
+  {
+   "group": "sweep-loud",
+   "sound": "sweep",
+   "cutoff": [120, 600, 3000],
+   "level": [-12, 0]
+  },
+  {
+   "group": "click",
+   "sound": "click",
+   "cutoff": [40, 70, 120, 200, 350, 600, 1000, 1700, 3000, 5000, 8500, 14000],
+   "level": [0]
+  },
+  {
+   "group": "note",
+   "sound": "steps",
+   "cutoff": [200, 1000, 5000],
+   "notes": [0.31, 1, 2.3],
+   "levels": [-30, -20, -14, -9, -4, 0]
+  },
+  {
+   "group": "glide",
+   "sound": "nothing",
+   "cutoff": [120],
+   "seconds": 3,
+   "move": "glide",
+   "much": 0.8
+  },
+  {
+   "group": "jumps",
+   "sound": "saw",
+   "hz": 55,
+   "cutoff": [200],
+   "seconds": 2,
+   "level": [-9],
+   "move": "jumps",
+   "much": 0.6
+  },
+  {
+   "group": "wobble",
+   "sound": "saw",
+   "hz": 55,
+   "cutoff": [200],
+   "seconds": 2,
+   "level": [-9],
+   "move": "wobble",
+   "much": 0.6
+  },
+  {
+   "group": "buzz",
+   "sound": "saw",
+   "hz": 55,
+   "cutoff": [350],
+   "seconds": 2,
+   "level": [-9],
+   "move": "buzz",
+   "much": 0.4
+  },
+  {
+   "group": "drums",
+   "sound": "drums",
+   "cutoff": [350],
+   "level": [-3],
+   "move": "glide",
+   "much": 0.6
+  },
+  {
+   "group": "chords",
+   "sound": "chords",
+   "cutoff": [250],
+   "level": [-12, -3],
+   "move": "wobble",
+   "much": 0.5
+  }
+ ]
+}

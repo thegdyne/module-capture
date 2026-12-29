@@ -209,7 +209,7 @@ body.flick{background:#4a3208}body.flick #do{color:var(--go)}body.flick .hint{co
 <script>
 const $=i=>document.getElementById(i),put=(i,t)=>{if($(i).textContent!==t)$(i).textContent=t}
 const NAME={"a-coarse":"Pitch A Coarse","a-fine":"Pitch A Fine","b-coarse":"Pitch B Coarse","b-fine":"Pitch B Fine"}
-const DO={left:"\\u21BA  Turn left",right:"Turn right  \\u21BB",stop:"\\u2713  Stop there",either:"Turn it a bit",flick:"Flick the switch",working:"Recording",wrong:"Not yet",wait:"One moment",done:"\\u2713  All done"}
+const DO={left:"\\u21BA  Turn left",right:"Turn right  \\u21BB",stop:"\\u2713  Stop there",either:"Turn it a bit",up:"Turn it up",down:"Turn it down",flick:"Flick the switch",working:"Recording",wrong:"Not yet",wait:"One moment",done:"\\u2713  All done"}
 let over=false,missed=0
 async function look(){
   if(over)return
@@ -225,8 +225,8 @@ async function look(){
   const x=Math.abs(s.off)/(s.limit||100)   // up to 1 is in the green, and good
   $("at").style.left=50+Math.sign(s.off)*(x<=1?3.2*x:5+43*(1-1/(1+(x-1)/8)))+"%"
   $("at").style.visibility=/left|right|stop|done/.test(s.do)?"visible":"hidden"
-  $("skip").hidden=!/left|right/.test(s.do)
-  put("hint",s.do==="wrong"?"Put that right, then paste the same line again.":s.hint&&/wait|working/.test(s.do)?s.hint:s.do==="done"?(s.say||"Go back to Claude Code and tell it: tuning is done."):s.do==="flick"?"It carries on by itself when it hears the change.":s.do==="working"?(s.minutes?"About "+s.minutes+" min left of this one, "+s.all_minutes+" of everything.":"Nothing to do for now."):s.do==="wait"?"Hands off the knobs for a few seconds.":s.do==="either"?"Either way, slowly. This is how it finds out which note is A.":s.do==="stop"?"Good. Hands off for a second.":/fine/.test(s.knob)?"A little at a time. If the knob runs out, use Coarse.":"Slowly. Get the white mark into the green.")
+  $("skip").hidden=!!s.plain||!/left|right/.test(s.do)
+  put("hint",s.do==="wrong"?"Put that right, then paste the same line again.":s.hint&&(s.plain?/wait|working|left|right|up|down|stop/:/wait|working/).test(s.do)?s.hint:s.do==="done"?(s.say||"Go back to Claude Code and tell it: tuning is done."):s.do==="flick"?"It carries on by itself when it hears the change.":s.do==="working"?(s.minutes?"About "+s.minutes+" min left of this one, "+s.all_minutes+" of everything.":"Nothing to do for now."):s.do==="wait"?"Hands off the knobs for a few seconds.":s.do==="either"?"Either way, slowly. This is how it finds out which note is A.":s.do==="stop"?"Good. Hands off for a second.":/fine/.test(s.knob)?"A little at a time. If the knob runs out, use Coarse.":"Slowly. Get the white mark into the green.")
   if(/done|wrong/.test(s.do))over=true
 }
 $("skip").onclick=()=>fetch("/skip",{method:"POST"})
