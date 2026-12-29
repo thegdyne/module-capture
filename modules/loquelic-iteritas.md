@@ -14,5 +14,14 @@ The aim: our own oscillator for the library, with this one's behaviour, from mea
 
 - **At home there is probably one note, not two.** The manual says Damp blends between A and B through their product, so one end is A alone and the other B alone. The tool finds the other with Damp at 5 V, and copes if both are there. Sync is tested with Damp half way, so that both are heard.
 
+## Where the model starts (Gareth, 29 Dec 2026)
+Noise Engineering print the core code of all three algorithms in the manual, "for reference": https://noiseengineering.us/manuals/loquelic-iteritas/. **That is the basis of our model.** We follow what it does, step for step, and write our own code for it. None of theirs is pasted in here or in the library: they give no licence for it, and ours is public under licences of its own. Say where it came from wherever ours is described. This is what they chose to publish. Their firmware and plugins still aren't taken apart.
+
+**What it settles, for PM:** each oscillator is worked out when its own next sample is due, whichever comes first. Each one's push on the other is smoothed. Then A, B and the two multiplied are added, rounded off, and folded, in that order.
+
+**What it leaves out, so the capture has to find it:** the three waveforms and how Morph moves between them, the shape of the rounding and of the folder, how each knob's voltage becomes an amount, and how long each oscillator waits between samples.
+
+**Still prove it.** The code in the manual may not be what is in this module. If the recordings disagree, the recordings win.
+
 ## Known so far
 Nothing measured yet.
