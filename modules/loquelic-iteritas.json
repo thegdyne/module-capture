@@ -1,0 +1,44 @@
+{
+  "name": "Loquelic Iteritas, in PM: the four tone controls",
+  "makes_sound": true,
+  "volts": [0, 5],
+  "tuned": {"a": 110, "b": 178},
+  "patch": {
+    "morph": {"from": "cv1", "to": "Morph"},
+    "fold": {"from": "cv2", "to": "Fold"},
+    "mod": {"from": "audio1", "to": "Modulate"},
+    "damp": {"from": "audio2", "to": "Damp"}
+  },
+  "audio": {"out": 3, "to": "Sync", "in": [5], "from": ["Out, by way of the Boredbrain passive attenuator"], "through": [["Boredbrain Xport IN 1", "Boredbrain Xport OUT 1"]], "note": "Pitch A and Pitch B stay empty. The attenuator is the Splix: Out into one side jack, the other side empty, the single end to the Xport. Its wheel stays taped."},
+  "hands": {
+    "Morph, Fold, Modulate, Damp": "fully left",
+    "Algorithm": "PM, down",
+    "master": "in the middle",
+    "Pitch A and B, Coarse and Fine": "own_sound.py tune says how far",
+    "Power amp": "off. This one never goes quiet"
+  },
+  "home": {"morph": 0, "fold": 0, "mod": 0, "damp": 0},
+  "quiet": {"morph": 0, "fold": 0, "mod": 0, "damp": 0},
+  "checks": [
+    {"knob": "morph", "kind": "morph", "a": {}, "b": {}},
+    {"knob": "fold", "kind": "fold", "a": {}, "b": {}},
+    {"knob": "mod", "kind": "mod", "a": {}, "b": {}},
+    {"knob": "damp", "kind": "damp", "a": {}, "b": {}}
+  ],
+  "plan": [
+    {"group": "home", "times": 2},
+    {"group": "morph", "knob": "morph", "steps": 17},
+    {"group": "fold", "knob": "fold", "steps": 17},
+    {"group": "mod", "knob": "mod", "steps": 17},
+    {"group": "damp", "knob": "damp", "steps": 17},
+    {"group": "home", "times": 2},
+    {"group": "morph-fold", "knobs": ["morph", "fold"], "steps": 5},
+    {"group": "morph-mod", "knobs": ["morph", "mod"], "steps": 5},
+    {"group": "morph-damp", "knobs": ["morph", "damp"], "steps": 5},
+    {"group": "fold-mod", "knobs": ["fold", "mod"], "steps": 5},
+    {"group": "fold-damp", "knobs": ["fold", "damp"], "steps": 5},
+    {"group": "mod-damp", "knobs": ["mod", "damp"], "steps": 5},
+    {"group": "random", "random": 120, "seed": 1},
+    {"group": "home", "times": 2}
+  ]
+}

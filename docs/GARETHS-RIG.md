@@ -37,6 +37,17 @@ You run the captures here. A second Claude, in the browser, writes the module fi
 - From playing a sound to recording it takes 258.17 ms, measured with a cable from M6 output 3 to input 5. Until then it was taken as 261.6 ms, worked out from the Desmodus's own echoes, so `first_echo_ms` in results saved before this is 3.4 ms short. The blind test recordings and `model/score.py` still use 261.6, which matches each other.
 - The first run was miswired and the old check passed it, because a howling reverb is never the same twice. That's why each check now looks for one particular change.
 
+## Now: Loquelic Iteritas, on the branch `loquelic`
+It makes its own sound, so it's `own_sound.py`, not `capture.py`. Read `modules/loquelic-iteritas.md` first. **This is only the short first run, about 6 minutes.** The main run waits for what it finds.
+1. `.venv/bin/python tests/pretend_own.py`, about a minute and a half. Stop if it doesn't pass.
+2. `.venv/bin/python own_sound.py patch loquelic-iteritas`. Give Gareth the list. **Power amp off:** it never goes quiet.
+3. `tune` needs his hands and his own Terminal. Give him the whole line, with the folder in it: `own_sound.py tune loquelic-iteritas`. Wait until he says it told him "Right way round".
+4. `caffeinate -i .venv/bin/python own_sound.py first loquelic-iteritas`, in the background.
+5. Look at some of the recordings. Is any wave flat on top? Say how loud it is.
+6. Copy `takes/loquelic-iteritas-first/` to `recordings/loquelic-iteritas-first/`. Commit that and `results/loquelic-iteritas-first.json` to this branch, and push. **Do this even if a check says NOT AS EXPECTED:** that is a finding, and the browser needs to see it. Change no check.
+7. For Gareth to hear, put five in `~/Downloads/Loquelic/`, named so he knows what each is: home, then Morph, Fold, Modulate and Damp each at 5 V (`check-<knob>-5.00.flac`). Turn each up so its loudest moment is -6 dB.
+8. Tell him what it found, in a few sentences: did the pulse make it repeat, how long do the knobs take, did each cable do its own job.
+
 ## Done
 - **Desmodus Versio:** `modules/desmodus-versio.md`. It became `Wash.h`.
 - **The Big Room:** `modules/big-room.md`. It became `SpringTank.h`. Its raw recordings are on the branch `spring`, in `recordings/`.
