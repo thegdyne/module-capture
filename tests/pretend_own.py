@@ -22,8 +22,8 @@ SOUND = textwrap.dedent('''
         t = np.arange(n) / rate
         move = np.where(t < at, 0, 1 - np.exp(-np.maximum(0, t - at) / 0.1))    # a knob takes about half a second
         morph, fold, mod, damp = (u + (v - u) * move for u, v in zip(was, to))
-        rng = np.random.default_rng()
         count[0] += 1
+        rng = np.random.default_rng(count[0])                         # different for every take, and the same every time this is run
         hz = np.array([110.0 * (1.003 if has("NUDGE") and count[0] > int(has("NUDGE")) else 1), 178.0]) * (2 ** (rng.normal(0, 20, 2) / 1200) if has("DRIFTS") else 1)
         phase = 2 * np.pi * (hz[:, None] * t + rng.random((2, 1)))
         up = np.flatnonzero(x > 0.4)
@@ -100,7 +100,7 @@ def main():
         print("\n$ " + " ".join(words) + "".join("  (%s)" % k for k in more), flush=True)
         done = subprocess.run([sys.executable, *words, *port], cwd=folder, input=say, text=True, capture_output=True, env={**os.environ, "PRETEND_VOLTS": str(volts), **more})
         print(done.stdout + done.stderr, end="", flush=True)
-        assert (done.returncode == 0) == good, "that wasn't meant to happen"
+        assert good is None or (done.returncode == 0) == good, "that wasn't meant to happen"
         return done.stdout + done.stderr
     result = lambda name: json.loads((folder / "results" / name).read_text())
 
@@ -126,7 +126,7 @@ def main():
         assert all(t[k] and 0.35 < t[k] < 0.8 for k in ("up", "down")), (knob, t)   # 0.1 s to get two thirds of the way, so 0.46 to 0.6 to be there
     run("own_sound.py", "first", "own", PRETEND_NO_SYNC="1")
     assert not result("own-first.json")["repeats"], "with no Sync cable it can't repeat"
-    run("own_sound.py", "first", "own", PRETEND_DRIFTS="1")
+    run("own_sound.py", "first", "own", good=None, PRETEND_DRIFTS="1")   # a cable check may well fail when the pitch jumps about. It must still finish and save
     late = result("own-first.json")["with_pulse"]["alike_percent_worst_and_middle"]
     assert late["2 to 2.9 s"][0] < 90, late
 
