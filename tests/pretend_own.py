@@ -77,7 +77,7 @@ SOUND = textwrap.dedent('''
 
 def main():
     folder = Path(tempfile.mkdtemp())
-    for name in ("capture.py", "own_sound.py", "tune.py", "sitting.py"):
+    for name in ("capture.py", "own_sound.py", "tune.py", "sitting.py", "leave.py"):
         shutil.copy(REPO / name, folder)
     (folder / "modules").mkdir()
     (folder / "sounddevice.py").write_text(SOUND)
@@ -125,7 +125,7 @@ def main():
     result = lambda name: json.loads((folder / "results" / name).read_text())
 
     assert "use own_sound.py" in run("capture.py", "run", "own", good=False)
-    def by_hand(a, b, fine=2.0, **more):
+    def by_hand(a, b, fine=2.0, stuck=None, **more):
         """Somebody who only does what the window says. Coarse is clumsy, and Fine only reaches a couple of semitones."""
         print("\n$ own_sound.py tune own  (from %g and %g Hz)%s" % (a, b, "".join("  (%s)" % k for k in more)), flush=True)
         at, put = {"a-coarse": a, "b-coarse": b, "a-fine": 0.0, "b-fine": 0.0}, folder / "pitch.json"
@@ -145,6 +145,10 @@ def main():
             if s["do"] == "done":
                 break
             way = {"right": 1, "left": -1, "either": 1}.get(s["do"], 0)
+            if s["do"] in ("left", "right") and stuck == s["knob"]:          # it won't go any further, so press the button
+                urllib.request.urlopen(url + "skip", data=b"")
+                time.sleep(1)
+                continue
             if way and s["knob"].endswith("coarse"):
                 at[s["knob"]] *= 2 ** (way * (0.25 if abs(s["off"]) < 300 else 1) / 12)
             elif way:
@@ -159,12 +163,13 @@ def main():
         print("  %.0f s. It said: %s\n  %s" % (time.time() - began, ", ".join(" ".join(t) for t in told), said.strip()), flush=True)
         assert "Right way round" in said and p.returncode == 0
         now = json.loads(put.read_text())
-        assert abs(now["a"] / 110 - 1) < 0.03 and abs(now["b"] / 178 - 1) < 0.03, now
+        assert (stuck or abs(now["a"] / 110 - 1) < 0.03) and abs(now["b"] / 178 - 1) < 0.03, now
         assert len(told) < 40, "it keeps changing its mind"
 
     by_hand(500, 505)                       # both at noon, nearly the same
     by_hand(60, 45, PRETEND_B_FIRST="1")    # the other one heard at home, and B under A
     by_hand(400, 300, PRETEND_TIMES="1")    # both heard at once, and they have to cross
+    by_hand(130, 400, stuck="a-coarse")     # A won't go low enough
     by_hand(3000, 18)                       # one too high for a tune, one too low to hear
     assert "almost nothing" in run("own_sound.py", "check", "own", good=False, PRETEND_SILENCE="1")
     said = run("own_sound.py", "check", "own")

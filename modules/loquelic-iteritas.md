@@ -84,3 +84,5 @@ Same knobs, curve, waves and folder as PM, and the same 4.93 V. Each starts from
 
 In SS the notes themselves were within 1 dB where they were looked at (Modulate alone). The rest is faint false notes, 30 dB and more down. Master A's worst are takes whose wave is close (6 to 36% out): everything is locked to A, so whole bands have next to nothing in them, and I take the big numbers to be noise there. Not proved.
 **Not known:** any of it at other pitches. Master wasn't recorded in PM or SS, only read from the code. No verdict by ear yet.
+
+**The second session** is `modules/loquelic-pitch.json`: Pitch A and B in place of Morph and Fold, at a true 96 kHz, in seven runs, one for each switch position. `./next.sh` does the next one. The first session was recorded at 44.1 kHz and converted, so nothing above 22 kHz in it is real.

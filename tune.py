@@ -24,7 +24,7 @@ class Ears:
         def heard(data, frames, when, status):
             new = data[:, into - 1]
             self.buffer = np.concatenate([self.buffer, new])[-len(self.buffer):]
-        self.stream = r.sd.InputStream(device=r.device, samplerate=o.RATE, channels=into, dtype="float32", callback=heard)
+        self.stream = r.sd.InputStream(device=r.device, samplerate=o.RATE, channels=into, dtype="float32", callback=heard, **({"extra_settings": o.as_asked()["extra_settings"][0]} if o.as_asked() else {}))
         self.stream.start()
 
     def notes(self):
@@ -97,6 +97,11 @@ class Follow:
 def window(state):
     """Serves the page and what it should say. Only to this computer."""
     class Page(BaseHTTPRequestHandler):
+        def do_POST(self):             # only the one button: this knob won't go any further
+            state["skip"] = True
+            self.send_response(204)
+            self.end_headers()
+
         def do_GET(self):
             body = json.dumps(state).encode() if self.path == "/state" else PAGE.encode()
             self.send_response(200)
@@ -104,7 +109,7 @@ def window(state):
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(body)
-            if self.path == "/state" and state["do"] == "done":
+            if self.path == "/state" and state["do"] in ("done", "wrong"):
                 state["seen"] = True
 
         def log_message(self, *a):
@@ -128,10 +133,14 @@ def tune(r):
         state.update(knob="a-coarse", do="either", step=1)
         follow.learn()
         order = [("a", "coarse"), ("a", "fine"), ("b", "coarse"), ("b", "fine")]
-        k, good_since, lost_since, away = 0, None, None, True
+        k, good_since, lost_since, away, skipped = 0, None, None, True, set()
         while k < len(order):
             which, size = order[k]
             f = follow.note(which)
+            if state.pop("skip", None):
+                k, good_since, lost_since, away = k + (2 if size == "coarse" else 1), None, None, True
+                skipped.add(which)
+                continue
             state.update(knob="%s-%s" % (which, size), step=k + 1)
             if f is None:              # too low to hear
                 state.update(do="right", off=-2400, hz=None)
@@ -150,7 +159,7 @@ def tune(r):
                 k, good_since, away = k + (2 if size == "coarse" and abs(off) < NEAR else 1), None, True
                 if k == len(order):    # has A been nudged since?
                     a = follow.note("a")
-                    if a is None or abs(o.cents(a, want["a"])) > NEAR * 1.5:
+                    if "a" not in skipped and (a is None or abs(o.cents(a, want["a"])) > NEAR * 1.5):
                         k = 0
             time.sleep(0.08)
         a, b = follow.note("a"), follow.note("b")
@@ -186,7 +195,8 @@ body.ok #do{color:var(--ok)}
 .bar b{position:absolute;top:-8px;width:12px;height:46px;margin-left:-6px;border-radius:6px;background:var(--ink);left:50%;transition:left .18s linear}
 .hint{color:var(--dim);height:64px}
 .bar u{position:absolute;left:0;top:0;bottom:0;border-radius:15px;background:var(--dim);width:0}
-body.sit svg{display:none}body.sit main{width:min(760px,86vw)}body.sit .bar i,body.sit .bar b{display:none}body.sit #do{color:var(--dim)}
+#skip{font:inherit;font-size:18px;min-height:48px;padding:0 18px;border-radius:10px;border:2px solid #555b63;background:none;color:var(--ink);cursor:pointer}#skip[hidden]{display:none}
+body.sit h1{height:auto}body.sit svg{display:none}body.sit main{width:min(760px,86vw)}body.sit .bar i,body.sit .bar b{display:none}body.sit #do{color:var(--dim)}
 body.flick{background:#4a3208}body.flick #do{color:var(--go)}body.flick .hint{color:var(--ink)}
 </style>
 <svg viewBox="0 0 330 420" aria-hidden="true"><rect width="330" height="420" rx="10" fill="var(--panel)"/>
@@ -195,11 +205,11 @@ body.flick{background:#4a3208}body.flick #do{color:var(--go)}body.flick .hint{co
 <g class="k" id="b-coarse" transform="translate(240 112)"><circle class="ring" r="58"/><circle r="46"/><line y1="-20" y2="-40"/><text y="82">B Coarse</text></g>
 <g class="k" id="a-fine" transform="translate(90 296)"><circle class="ring" r="52"/><circle r="40"/><line y1="-16" y2="-34"/><text y="76">A Fine</text></g>
 <g class="k" id="b-fine" transform="translate(240 296)"><circle class="ring" r="52"/><circle r="40"/><line y1="-16" y2="-34"/><text y="76">B Fine</text></g></svg>
-<main><div class="step" id="step"></div><h1 id="knob">Listening</h1><div id="do"></div><div class="bar"><i></i><u id="full"></u><b id="at"></b></div><div class="hint" id="hint"></div></main>
+<main><div class="step" id="step"></div><h1 id="knob">Listening</h1><div id="do"></div><div class="bar"><i></i><u id="full"></u><b id="at"></b></div><div class="hint" id="hint"></div><button id="skip" hidden>It won\u2019t go any further</button></main>
 <script>
 const $=i=>document.getElementById(i),put=(i,t)=>{if($(i).textContent!==t)$(i).textContent=t}
 const NAME={"a-coarse":"Pitch A Coarse","a-fine":"Pitch A Fine","b-coarse":"Pitch B Coarse","b-fine":"Pitch B Fine"}
-const DO={left:"\\u21BA  Turn left",right:"Turn right  \\u21BB",stop:"\\u2713  Stop there",either:"Turn it a bit",flick:"Flick the switch",working:"Hands off",wait:"One moment",done:"\\u2713  All done"}
+const DO={left:"\\u21BA  Turn left",right:"Turn right  \\u21BB",stop:"\\u2713  Stop there",either:"Turn it a bit",flick:"Flick the switch",working:"Recording",wrong:"Not yet",wait:"One moment",done:"\\u2713  All done"}
 let over=false,missed=0
 async function look(){
   if(over)return
@@ -207,16 +217,18 @@ async function look(){
   document.querySelectorAll(".k").forEach(k=>k.classList.toggle("on",k.id===s.knob))
   document.body.classList.toggle("ok",s.do==="stop"||s.do==="done")
   put("do",DO[s.do]);put("step",s.do==="done"||!s.step?"":"Knob "+s.step+" of 4")
-  put("knob",s.do==="done"?(s.say?"That\u2019s everything":"Leave the pitch knobs alone now"):s.do==="flick"?s.knob+" to "+s.to:NAME[s.knob]||s.knob||"Listening")
-  document.body.classList.toggle("sit",/flick|working/.test(s.do)||!!s.say)
-  document.body.classList.toggle("flick",s.do==="flick")
-  document.title=s.do==="flick"?"\u25CF Flick "+s.knob:s.do==="working"&&s.part!=null?s.part+"%":s.do==="done"?"Done":"Tuning"
+  put("knob",s.do==="done"?(s.say?s.knob||"That\u2019s everything":"Leave the pitch knobs alone now"):s.do==="flick"?s.knob+" to "+s.to:NAME[s.knob]||s.knob||"Listening")
+  document.body.classList.toggle("sit",/flick|working|wrong/.test(s.do)||!!s.say||!!s.hint)
+  document.body.classList.toggle("flick",/flick|wrong/.test(s.do))
+  document.title=s.do==="wrong"?"Not yet":s.do==="flick"?"\u25CF Flick "+s.knob:s.do==="working"&&s.part!=null?s.part+"%":s.do==="done"?"Done":"Tuning"
   $("full").style.width=(s.do==="working"?s.part||0:0)+"%"
   const x=Math.abs(s.off)/(s.limit||100)   // up to 1 is in the green, and good
   $("at").style.left=50+Math.sign(s.off)*(x<=1?3.2*x:5+43*(1-1/(1+(x-1)/8)))+"%"
   $("at").style.visibility=/left|right|stop|done/.test(s.do)?"visible":"hidden"
-  put("hint",s.do==="done"?(s.say||"Go back to Claude Code and tell it: tuning is done."):s.do==="flick"?"It carries on by itself when it hears the change.":s.do==="working"?(s.minutes?"About "+s.minutes+" min left of this one, "+s.all_minutes+" of everything.":"Nothing to do for now."):s.do==="wait"?"Hands off the knobs for a few seconds.":s.do==="either"?"Either way, slowly. This is how it finds out which note is A.":s.do==="stop"?"Good. Hands off for a second.":/fine/.test(s.knob)?"A little at a time. If the knob runs out, use Coarse.":"Slowly. Get the white mark into the green.")
-  if(s.do==="done")over=true
+  $("skip").hidden=!/left|right/.test(s.do)
+  put("hint",s.do==="wrong"?"Put that right, then paste the same line again.":s.hint&&/wait|working/.test(s.do)?s.hint:s.do==="done"?(s.say||"Go back to Claude Code and tell it: tuning is done."):s.do==="flick"?"It carries on by itself when it hears the change.":s.do==="working"?(s.minutes?"About "+s.minutes+" min left of this one, "+s.all_minutes+" of everything.":"Nothing to do for now."):s.do==="wait"?"Hands off the knobs for a few seconds.":s.do==="either"?"Either way, slowly. This is how it finds out which note is A.":s.do==="stop"?"Good. Hands off for a second.":/fine/.test(s.knob)?"A little at a time. If the knob runs out, use Coarse.":"Slowly. Get the white mark into the green.")
+  if(/done|wrong/.test(s.do))over=true
 }
+$("skip").onclick=()=>fetch("/skip",{method:"POST"})
 setInterval(look,150);look()
 </script></html>"""

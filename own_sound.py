@@ -5,6 +5,7 @@
     own_sound.py first <module>             the cables, does the pulse make it repeat, how slow is each knob, what do the cables add
     own_sound.py check <module>             only the cables
     own_sound.py all   <module> [stage]     everything, in one sitting. A window says when to flick a switch
+    own_sound.py leave <module> [stage]     the next run that hasn't been done: one switch position, and nobody needed. ./next.sh does it
     own_sound.py run   <module> [group...]  the cables, then everything in the plan
 
 A module is modules/<module>.json, with "makes_sound" in it. Recordings go in takes/, at 96 kHz, and the numbers in results/.
@@ -24,6 +25,15 @@ UP = 12                    # dB a line has to rise by to count
 SEEN = -50                 # dB under the loudest line: anything fainter isn't there
 LINES = [(i, j) for i in range(9) for j in range(-8, 9) if 0 < i + abs(j) <= 8 and (i or j > 0)]
 WINDOWS = ((0.01, 0.1), (0.1, 0.3), (0.3, 1), (1, 2), (2, 2.9))   # seconds after the pulse
+
+
+def as_asked():
+    """On a Mac, the interface itself is put at 96 kHz. Otherwise the Mac leaves it where it was and makes the rest up."""
+    if sys.platform != "darwin":
+        return {}
+    import sounddevice
+    both = sounddevice.CoreAudioSettings(change_device_parameters=True, fail_if_conversion_required=True)
+    return {"extra_settings": (both, both)}
 
 
 def pulse(seconds, fire=True, every=None):
@@ -94,7 +104,12 @@ class Own(c.Rig):
         """during: [(seconds in, what to do)]. Those go over USB, so they land a few ms late, and not always the same."""
         a = self.m["audio"]
         x, began = pulse(seconds, fire, every), time.time()
-        y = self.sd.playrec(x.reshape(-1, 1), RATE, device=(self.device, self.device), input_mapping=a["in"], output_mapping=[a["out"]], dtype="float32")
+        try:
+            y = self.sd.playrec(x.reshape(-1, 1), RATE, device=(self.device, self.device), input_mapping=a["in"], output_mapping=[a["out"]], dtype="float32", **as_asked())
+        except Exception as e:
+            if not as_asked():
+                raise
+            c.stop("%s wouldn't go to 96 kHz (%s). Close anything else that's using it, such as Logic, and set it to 96,000 in Audio MIDI Setup" % (self.rig["interface"][0], e))
         for at, act in during:
             time.sleep(max(0, began + at - time.time()))
             act()
@@ -390,7 +405,7 @@ def run(r, name, only):
 
 
 def main(args):
-    if len(args) < 2 or args[0] not in ("patch", "tune", "first", "check", "run", "all"):
+    if len(args) < 2 or args[0] not in ("patch", "tune", "first", "check", "run", "all", "leave"):
         sys.exit(__doc__)
     port = None
     if "--port" in args:
@@ -402,7 +417,7 @@ def main(args):
     if not m.get("makes_sound"):
         c.stop("this one needs a sound played into it, so use capture.py")
     wrong = set(only) - {p["group"] for p in m["plan"]}
-    if wrong and what != "all":
+    if wrong and what not in ("all", "leave"):
         c.stop("no group called " + ", ".join(sorted(wrong)))
     if what == "patch":
         return c.show(m, rig)
@@ -413,6 +428,9 @@ def main(args):
         if what == "tune":
             import tune
             tune.tune(r)
+        elif what == "leave":
+            import leave
+            leave.leave(r, name, *only[:1])
         elif what == "all":
             import sitting
             sitting.everything(r, name, *only[:1])

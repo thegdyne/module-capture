@@ -38,7 +38,7 @@ You run the captures here. A second Claude, in the browser, writes the module fi
 - The first run was miswired and the old check passed it, because a howling reverb is never the same twice. That's why each check now looks for one particular change.
 
 ## Now
-Nothing waiting. The Loquelic is still patched and tuned: leave it until Gareth says.
+**The Loquelic's pitches, on the branch `loquelic`.** Gareth runs this himself, one line at a time: `./next.sh`. Each time it does one switch position from `modules/loquelic-pitch.json`, checks the switches and cables by ear first, and pushes. He's away while it runs. If he asks for help, read what it said, and don't loosen the check: its words say which switch or jack. To do one again: `./next.sh pm-a`.
 
 ## Done
 - **Loquelic Iteritas:** `modules/loquelic-iteritas.md`. It became `ComplexOscillator.h`. Its recordings are on the branch `loquelic`.
