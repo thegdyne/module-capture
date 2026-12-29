@@ -2,7 +2,7 @@
 
 The third module, and the first that makes its own sound. [DESMODUS.md](DESMODUS.md) is the first one's story, and [HOW-TO.md](HOW-TO.md) is how to do it with yours.
 
-The module is a Loquelic Iteritas, an oscillator by Noise Engineering: two oscillators, A and B, four tone controls and three algorithms. Tuning it and recording it took a morning, 29 December 2026. What came out is `ComplexOscillator.h`, a part for our plugins, with [a page to play it on](https://claude.ai/artifact/EYrmwZAqrgEcoBx9K1jJFR) beside the real one.
+The module is a Loquelic Iteritas, an oscillator by Noise Engineering: two oscillators, A and B, four tone controls and three algorithms. Tuning it and recording it took a morning, 29 December 2026. What came out is `ComplexOscillator.h`, a part for our plugins, with [a page to play it on](https://github.com/thegdyne/open-starter/blob/main/source/library/rumination-lab/sketch/complex.html) beside the real one. Download it and open it in a browser.
 
 ![The module's wave, and ours drawn over it](pictures/two-oscillators-waves.png)
 
