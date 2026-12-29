@@ -18,7 +18,7 @@ SOUND = textwrap.dedent('''
         order = has("SWAPPED")                                        # which cable is in each: 0132 is mod and damp the wrong way round
         return [v[int(k)] for k in order] if order else v
     def make(x, rate, was, to, at):
-        n, late = len(x), int(0.13 * rate)
+        n, late = len(x), int(float(has("LATE") or 0.13) * rate)
         t = np.arange(n) / rate
         move = np.where(t < at, 0, 1 - np.exp(-np.maximum(0, t - at) / 0.1))    # a knob takes about half a second
         morph, fold, mod, damp = (u + (v - u) * move for u, v in zip(was, to))
@@ -179,6 +179,8 @@ def main():
     assert found["repeats"] and abs(found["pulse_takes_hold_ms"] - 130) <= 10, found
     for knob, t in found["arrives_s"].items():
         assert all(t[k] and 0.35 < t[k] < 0.8 for k in ("up", "down")), (knob, t)   # 0.1 s to get two thirds of the way, so 0.46 to 0.6 to be there
+    run("own_sound.py", "first", "own", PRETEND_LATE="0.39")   # the real one took hold this late, and the last window ran off the end
+    assert abs(result("own-first.json")["pulse_takes_hold_ms"] - 390) <= 10
     run("own_sound.py", "first", "own", PRETEND_NO_SYNC="1")
     assert not result("own-first.json")["repeats"], "with no Sync cable it can't repeat"
     run("own_sound.py", "first", "own", good=None, PRETEND_DRIFTS="1")   # a cable check may well fail when the pitch jumps about. It must still finish and save

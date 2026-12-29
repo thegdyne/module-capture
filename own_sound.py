@@ -290,7 +290,7 @@ def first(r, name):
     for fire in (True, False):
         r.turn(r.m["both"])   # where both can be heard, or only one of them would be tried
         time.sleep(r.m.get("wait", 3))
-        got = [r.record(3.5, fire) for _ in range(10)]
+        got = [r.record(4, fire) for _ in range(10)]   # long enough for the last window, even if the pulse takes hold late
         for n, y in enumerate(got):
             keep("%s-pulse-%d" % ("with" if fire else "no", n + 1), y)
         if fire:
