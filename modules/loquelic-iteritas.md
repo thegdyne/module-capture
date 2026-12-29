@@ -9,8 +9,10 @@ The aim: our own oscillator for the library, with this one's behaviour, from mea
 ## Why it's done this way
 - **The M6 fires Sync, from output 3.** Its outputs pass steady voltages, and output 3 was metered at 3.7 V. So the pulse is in step with the recording. One from the Workshop Computer comes over USB and lands somewhere a little different each time.
 - **A at 110 Hz, B at 178.** Not 1.4 times: that is 7 to 5, and their harmonics land on each other.
-- **Each cable is known by the notes it adds.** Morph: 2A and 2B. Fold: 3A and 3B, nothing even. Mod: A+B or A-B, and the ones beyond, such as 2A-B. Damp: A+B and A-B only, with A going down. These are worked out from how it is described, not measured. If one doesn't hold, find out why before touching a check.
+- **Each cable is known by the notes it adds.** Morph: 2A or 2B. Fold: odd ones such as 3A and 5A, nothing even, judged at 5 V, as Morph half way up is a triangle and has those too. Mod: A+B or A-B, and the ones beyond, such as 2A-B. Damp: hands over from one note to the other. These are worked out from how it is described, not measured. If one doesn't hold, find out why before touching a check.
 - With Mod, the two notes at A-B can cancel, when each pushes the other equally.
+
+- **At home there is probably one note, not two.** The manual says Damp blends between A and B through their product, so one end is A alone and the other B alone. The tool finds the other with Damp at 5 V, and copes if both are there. Sync is tested with Damp half way, so that both are heard.
 
 ## Known so far
 Nothing measured yet.

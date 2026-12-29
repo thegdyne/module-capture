@@ -42,18 +42,21 @@ def spectrum(y):
 
 
 def notes(y, low=30, high=2000, most=2):
-    """The strongest notes, lowest first. Good to about a hundredth of a cent when it's clean."""
+    """The strongest notes, lowest first, leaving out any that are only a multiple of a lower one. Good to about a hundredth of a cent
+    when it's clean."""
     a, step = spectrum(y)
     a = a.copy()
     a[:int(low / step)] = a[int(high / step):] = 0
     top, out = a.max(), []
-    while len(out) < most and a.max() > max(1e-4, 0.05 * top):
+    while len(out) < 8 and a.max() > max(1e-4, 0.05 * top):
         i = int(a.argmax())
         l, m, r = np.log(a[i - 1:i + 2] + 1e-12)
-        out.append((i + 0.5 * (l - r) / (l - 2 * m + r)) * step)
+        out.append(((i + 0.5 * (l - r) / (l - 2 * m + r)) * step, float(np.exp(m))))
         wide = int(3 * RATE / len(y) / step)
         a[max(0, i - wide):i + wide] = 0
-    out.sort()
+    multiple = lambda f, g: round(f / g) > 1 and abs(cents(f, g * round(f / g))) < 10
+    out = [(f, loud) for f, loud in out if not any(multiple(f, g) and louder > loud for g, louder in out)]
+    out = sorted(f for f, _ in sorted(out, key=lambda n: -n[1])[:most])
     t = np.arange(len(y)) / RATE
     for _ in range(2):   # then by how far each has slid between the two halves
         for k, f in enumerate(out):
@@ -112,20 +115,29 @@ def after(y, rig):
     return y[int((PULSE_AT + rig["round_trip_ms"] / 1000 + 0.03) * RATE):]
 
 
+def both_notes(r, hear):
+    """A and B, lowest first. With everything at home there may be only one of them, and the other at the far end of a knob:
+    "other" in the module's file says which. hear(want) sets the knobs and records."""
+    found = notes(hear({}))
+    if len(found) == 1:
+        found = sorted(found + [f for f in notes(hear(r.m["other"])) if abs(cents(f, found[0])) > 10][:1])
+    return found
+
+
 def home_notes(r):
-    """A and B now, with everything at home."""
+    """A and B now, and what comes out with everything at home."""
     y = after(r.at({}, 2.5), r.rig)
     rms = c.db(np.sqrt(np.mean(y ** 2)))
     if rms < -60:
         c.stop("almost nothing is coming back (%.0f dB). Check the cable from %s, and that the module is on" % (rms, r.m["audio"]["from"][0]))
     if np.abs(y).max() > 0.98:
         c.stop("it's too loud for the interface. Turn it down before the interface, then start again")
-    want, found = r.m["tuned"], notes(y)
+    want, found = r.m["tuned"], both_notes(r, lambda v: after(r.at(v, 2.5), r.rig) if v else y)
     if len(found) < 2:
-        c.stop("only one note can be heard (%s), and there should be two. Are the four tone knobs fully left, and the switches where patch says?" % ", ".join("%.1f Hz" % f for f in found))
+        c.stop("only one note can be heard (%s), at home and with %s. Are the four tone knobs fully left, and the switches where patch says? If so, check the cables to %s" % (", ".join("%.1f Hz" % f for f in found), " ".join("%s at %g V" % v for v in r.m["other"].items()), " and ".join(r.m["patch"][k]["to"] for k in r.m["other"])))
     off = [abs(cents(f, g)) for f, g in zip(found, (want["a"], want["b"]))]
     if max(off) > 100:
-        c.stop("it isn't in tune: %.1f and %.1f Hz, where %g and %g are wanted. Run own_sound.py tune" % (*found, want["a"], want["b"]))
+        c.stop("it isn't in tune: %.1f and %.1f Hz, where %g and %g are wanted. If tune said they were good, check the cables to %s: one of those notes is found by turning it up. If not, run own_sound.py tune" % (*found, want["a"], want["b"], " and ".join(r.m["patch"][k]["to"] for k in r.m["other"])))
     return found, y
 
 
@@ -135,9 +147,9 @@ def rises(was, now, which):
     return [k for k in which if k in was and now[k] - was[k] > UP and now[k] - top > SEEN]
 
 
-def fold(was, now):      # three times each, and nothing at an even place
-    three, even = rises(was, now, [(3, 0), (0, 3)]), rises(was, now, [(2, 0), (0, 2), (1, 1), (1, -1)])
-    return bool(three) and not [k for k in even if now[k] > max(now[t] for t in three) - 15]
+def fold(was, now):      # odd ones only: three, five or seven times, and nothing at an even place
+    odd, even = rises(was, now, [(3, 0), (5, 0), (7, 0), (0, 3), (0, 5), (0, 7)]), rises(was, now, [(2, 0), (0, 2), (1, 1), (1, -1)])
+    return bool(odd) and not [k for k in even if now[k] > max(now[t] for t in odd) - 15]
 
 
 def morph(was, now):     # twice each, and nothing where A and B meet
@@ -149,13 +161,19 @@ def mod(was, now):       # the sum or the difference, and the next ones out. Whe
     return len(rises(was, now, [(1, 1), (1, -1)])) >= 1 and len(rises(was, now, [(1, 2), (1, -2), (2, 1), (2, -1)])) >= 2
 
 
-def damp(was, now):      # the sum and difference, no further out, and A itself goes down
+def damp(was, now):
+    """Either it hands over from one note to the other, which no other knob can do: the other is now the loudest, and nothing but its own
+    multiples is within 20 dB. Or it goes to the two multiplied: the sum and difference, no further out, and A itself goes down."""
+    ends = [(1, 0), (0, 1)]
+    before, there = max(ends, key=was.get), max(now, key=now.get)
+    if there in ends and there != before and was[before] - was[there] > 20:
+        return not [k for k in now if k[0] * there[1] != k[1] * there[0] and now[k] > now[there] - 20]
     near, far = rises(was, now, [(1, 1), (1, -1)]), rises(was, now, [(1, 2), (1, -2), (2, 1), (2, -1), (3, 0)])
     return len(near) == 2 and bool(was[1, 0] - now[1, 0] > 6) and not [k for k in far if now[k] > min(now[n] for n in near) - 15]
 
 
-KINDS = {"fold": (fold, "adds 3A and 3B, and nothing at 2A or A+B"), "morph": (morph, "adds 2A and 2B, and nothing at A+B"),
-         "mod": (mod, "adds A+B or A-B, and the ones beyond, such as 2A-B"), "damp": (damp, "adds A+B and A-B only, and takes A down")}
+KINDS = {"fold": (fold, "adds odd ones, such as 3A or 5A, and nothing at 2A or A+B"), "morph": (morph, "adds 2A and 2B, and nothing at A+B"),
+         "mod": (mod, "adds A+B or A-B, and the ones beyond, such as 2A-B"), "damp": (damp, "hands over from one note to the other, or takes A down and adds A+B and A-B only")}
 
 
 def check(r, keep=None):
@@ -175,6 +193,8 @@ def check(r, keep=None):
             new = sorted(rises(was, now, was), key=lambda n: -now[n])[:6]
             tries.append({"volts": v, "works": good(was, now), "a_db": round(now[1, 0] - was[1, 0], 1), "b_db": round(now[0, 1] - was[0, 1], 1), "new": [[told(*n), round(now[n], 1)] for n in new]})
         works = [t["volts"] for t in tries if t["works"]]
+        if k["kind"] == "fold" and not tries[-1]["works"]:   # Morph half way up is a triangle, which is odd ones too. All the way up it isn't
+            works = []
         out[knob] = {"works": bool(works), "tries": tries}
         print("  %-10s %s" % (knob, "works  (%s, at %g V)" % (words, works[0]) if works else "NOT AS EXPECTED. It should be the one that %s" % words), flush=True)
         if not works:
@@ -269,7 +289,7 @@ def first(r, name):
 
     print("Does the pulse make it start the same way? Ten times with it, then ten without", flush=True)
     for fire in (True, False):
-        r.turn({})
+        r.turn(r.m["both"])   # where both can be heard, or only one of them would be tried
         time.sleep(r.m.get("wait", 3))
         got = [r.record(3.5, fire) for _ in range(10)]
         for n, y in enumerate(got):
@@ -364,17 +384,22 @@ def run(r, name, only):
         (folder / "run.json").write_text(text)
         (c.HERE / "results").mkdir(exist_ok=True)
         (c.HERE / "results" / (tag + ".json")).write_text(text)
-    homes = [t["notes_hz"] for t in done if len(t.get("notes_hz", [])) == 2]
-    moved = max((abs(cents(h[k], homes[0][k])) for h in homes for k in (0, 1)), default=0)
-    print("results/%s.json: %d takes, %d clipped. A and B moved by up to %.2f cents over the run" % (tag, len(done), sum(t["clipped"] for t in done), moved))
+    homes = [t["notes_hz"] for t in done if t.get("notes_hz")]
+    moved = max((abs(cents(p, q)) for h in homes for p, q in zip(h, homes[0])), default=0)
+    print("results/%s.json: %d takes, %d clipped. The pitch at home moved by up to %.2f cents over the run" % (tag, len(done), sum(t["clipped"] for t in done), moved))
 
 
 def tune(r):
     want = [r.m["tuned"]["a"], r.m["tuned"]["b"]]
     print("Pitch A to %g Hz, then Pitch B to %g. Coarse first, then Fine. It only has to be near. Ctrl-C stops.\n" % tuple(want), flush=True)
-    r.turn({})
-    time.sleep(1)
-    hear, near = lambda s=0.6: notes(r.record(s, False)[RATE // 10:]), 0
+    near = 0
+
+    def hear(seconds=0.6):
+        def at(v):
+            r.turn(v)
+            time.sleep(0.5)
+            return r.record(seconds + 0.2, False)[RATE * 3 // 10:]
+        return both_notes(r, at)
 
     def words(f, g):
         off = cents(f, g)

@@ -15,7 +15,8 @@ SOUND = textwrap.dedent('''
     def read():
         v = json.loads(Path(os.environ["PRETEND_VOLTS"]).read_text())
         v = [v.get(str(k), 0) for k in (1, 2, 3, 4)]                 # morph, fold, mod, damp
-        return [v[0], v[1], v[3], v[2]] if has("SWAPPED") else v
+        order = has("SWAPPED")                                        # which cable is in each: 0132 is mod and damp the wrong way round
+        return [v[int(k)] for k in order] if order else v
     def make(x, rate, was, to, at):
         n, late = len(x), int(0.13 * rate)
         t = np.arange(n) / rate
@@ -23,16 +24,23 @@ SOUND = textwrap.dedent('''
         morph, fold, mod, damp = (u + (v - u) * move for u, v in zip(was, to))
         rng = np.random.default_rng()
         count[0] += 1
-        hz = np.array([110.0 * (1.003 if has("NUDGE") and count[0] > 4 else 1), 178.0]) * (2 ** (rng.normal(0, 20, 2) / 1200) if has("DRIFTS") else 1)
+        hz = np.array([110.0 * (1.003 if has("NUDGE") and count[0] > int(has("NUDGE")) else 1), 178.0]) * (2 ** (rng.normal(0, 20, 2) / 1200) if has("DRIFTS") else 1)
         phase = 2 * np.pi * (hz[:, None] * t + rng.random((2, 1)))
         up = np.flatnonzero(x > 0.4)
         if len(up) and not has("NO_SYNC"):
             for k in up[np.diff(up, prepend=-9) > 1] + late:          # every pulse, not only the first
                 if k < n:
                     phase[:, k:] -= phase[:, k:k + 1]
-        wave = lambda p: (1 - morph / 5) * np.sin(p) + morph / 5 * (1 - 2 * ((p / (2 * np.pi)) % 1))
+        def wave(p):                                                  # sine, triangle, saw
+            m, sine, tri, saw = morph / 2.5, np.sin(p), 2 / np.pi * np.arcsin(np.sin(p)), 1 - 2 * ((p / (2 * np.pi)) % 1)
+            return np.where(m < 1, (1 - m) * sine + m * tri, (2 - m) * tri + (m - 1) * saw)
         a, b = wave(phase[0] + mod * np.sin(phase[1])), wave(phase[1] + mod * np.sin(phase[0]))
-        y = (1 - damp / 5) * (a + b) / 2 + damp / 5 * a * b
+        if has("TIMES"):                                              # both at home, going to the two multiplied
+            y = (1 - damp / 5) * (a + b) / 2 + damp / 5 * a * b
+        else:                                                         # one at home, going to the other, by way of the two multiplied
+            a, b = (1 - damp / 5) * a, damp / 5 * b
+            y = np.clip(a + b + a * b, -1, 1)
+            y = 1.5 * y - 0.5 * y ** 3                                # rounded off, so there is some 3A from the start
         y = 2 / np.pi * np.arcsin(np.sin(np.pi / 2 * y * (1 + fold)))
         return (0.3 * y * (0 if has("SILENCE") else 1) + 1e-5 * rng.standard_normal(n)).astype(np.float32)
     def playrec(x, rate, device, input_mapping, output_mapping, dtype):
@@ -97,13 +105,18 @@ def main():
     result = lambda name: json.loads((folder / "results" / name).read_text())
 
     assert "use own_sound.py" in run("capture.py", "run", "own", good=False)
-    assert "Right way round" in run("own_sound.py", "tune", "own", say="\n", PRETEND_NUDGE="1")
+    assert "Right way round" in run("own_sound.py", "tune", "own", say="\n", PRETEND_NUDGE="8")
+    assert "Right way round" in run("own_sound.py", "tune", "own", say="\n", PRETEND_NUDGE="4", PRETEND_TIMES="1")
     assert "neither moved" in run("own_sound.py", "tune", "own", say="\n", good=False)
     assert "almost nothing" in run("own_sound.py", "check", "own", good=False, PRETEND_SILENCE="1")
     said = run("own_sound.py", "check", "own")
     assert said.count("works") == 4
-    said = run("own_sound.py", "check", "own", good=False, PRETEND_SWAPPED="1")
-    assert "Modulate" in said.splitlines()[-1] and "Damp" in said.splitlines()[-1] and said.count("works") == 2, "swapped cables must not pass"
+    assert run("own_sound.py", "check", "own", PRETEND_TIMES="1").count("works") == 4
+    for more in ({}, {"PRETEND_TIMES": "1"}):   # every pair of cables, the wrong way round
+        for order, wrong in (("0132", "Modulate Damp"), ("1023", "Morph Fold"), ("2103", "Morph Modulate"), ("3120", "Morph Damp"), ("0213", "Fold Modulate"), ("0321", "Fold Damp")):
+            said = run("own_sound.py", "check", "own", good=False, PRETEND_SWAPPED=order, **more)
+            last = said.splitlines()[-1]   # it stops before the checks if the second note can't be found, and says which cable finds it
+            assert "check the cables to Damp" in last and "Damp" in wrong or all(w in last for w in wrong.split()), "swapped cables must not pass, and it must say which"
 
     run("own_sound.py", "first", "own")
     found = result("own-first.json")
@@ -120,7 +133,7 @@ def main():
     run("own_sound.py", "run", "own")
     takes = result("own.json")["takes"]
     assert len(takes) == 13 and [t.get("held_back", False) for t in takes if t["group"] == "random"] == [False, True, False, True]
-    assert len(takes[0]["notes_hz"]) == 2 and not any(t["clipped"] for t in takes)
+    assert len(takes[0]["notes_hz"]) == 1 and not any(t["clipped"] for t in takes)
     assert all(line.count("output[") == 4 for line in lines), "every voltage goes in one line"
     m["patch"]["mod"]["volts"] = [0, 2]     # one jack with a smaller range than the rest
     write()

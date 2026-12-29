@@ -3,6 +3,8 @@
   "makes_sound": true,
   "volts": [0, 5],
   "tuned": {"a": 110, "b": 178},
+  "other": {"damp": 5},
+  "both": {"damp": 2.5},
   "patch": {
     "morph": {"from": "cv1", "to": "Morph"},
     "fold": {"from": "cv2", "to": "Fold"},

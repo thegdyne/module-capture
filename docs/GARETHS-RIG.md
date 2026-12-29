@@ -39,7 +39,7 @@ You run the captures here. A second Claude, in the browser, writes the module fi
 
 ## Now: Loquelic Iteritas, on the branch `loquelic`
 It makes its own sound, so it's `own_sound.py`, not `capture.py`. Read `modules/loquelic-iteritas.md` first. **This is only the short first run, about 6 minutes.** The main run waits for what it finds.
-1. `.venv/bin/python tests/pretend_own.py`, about a minute and a half. Stop if it doesn't pass.
+1. `.venv/bin/python tests/pretend_own.py`, about 3 minutes. Stop if it doesn't pass.
 2. `.venv/bin/python own_sound.py patch loquelic-iteritas`. Give Gareth the list. **Power amp off:** it never goes quiet.
 3. `tune` needs his hands and his own Terminal. Give him the whole line, with the folder in it: `own_sound.py tune loquelic-iteritas`. Wait until he says it told him "Right way round".
 4. `caffeinate -i .venv/bin/python own_sound.py first loquelic-iteritas`, in the background.
